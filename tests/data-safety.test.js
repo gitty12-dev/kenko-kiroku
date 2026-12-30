@@ -38,7 +38,8 @@ const v1 = JSON.stringify({
   let w = open({ [KEY]: v1 });
   await wait(100);
   const d = w.document;
-  assert.equal(d.querySelectorAll('#w-list li:not(.empty)').length, 2, '古い記録が表示される');
+  d.querySelector('#w-range [data-r="0"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  assert.equal(d.querySelectorAll('#w-table li').length, 2, '古い記録が表示される');
   assert.ok(keys(w).some((k) => k.startsWith('kenko-kiroku-bk:') && k.endsWith('|update')), '更新前の控えがある');
   d.getElementById('h-tiles').querySelector('[data-tile="ex"]').dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
   const saved = JSON.parse(w.localStorage.getItem(KEY));

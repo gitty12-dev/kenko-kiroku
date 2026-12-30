@@ -38,8 +38,8 @@ a{color:var(--pr)}
 .num{font-variant-numeric:tabular-nums}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .app{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top);max-width:680px;margin:0 auto}
-main{flex:1;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){main{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .view{padding:0 16px 96px}
 .view[hidden]{display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding-top:6px}
@@ -244,6 +244,40 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
 .snack span{flex:1}
 .snack button{border:0;background:transparent;color:var(--prs);font-weight:700;min-height:40px;padding:0 12px;border-radius:8px}
 .snack button[hidden]{display:none}
+/* v3: day list, sheets, filters, advice */
+.daylist{padding:4px 16px}
+.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 0;background:none;border:0;text-align:left;border-bottom:1px solid var(--ln);cursor:pointer;position:relative}
+.drow:last-child{border-bottom:0}
+.drow .dot{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--sf2)}
+.drow.on .dot{background:var(--ok);border-color:var(--ok)}
+.drow .rk{flex:none;width:52px;font-weight:700;font-size:15px}
+.drow .rv{flex:1;font-size:14px;line-height:1.4;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.drow:not(.on) .rv{color:var(--mu)}
+.drow .chev{flex:none;color:var(--mu);width:18px;height:18px}
+.drow.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.wkstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.wkstat div{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:var(--sh)}
+.wkstat b{display:block;font-size:18px}
+.wkstat span{font-size:12px;color:var(--mu)}
+.wkstat .wa{color:var(--wa)}
+details.fold>summary{font-size:15px}
+.fh{font-size:14px;margin:18px 0 8px}
+.fh:first-of-type{margin-top:4px}
+.sbtn{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+.sheet .opts{max-height:52dvh;overflow-y:auto}
+.wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.wsum b{display:block;font-size:22px;line-height:1.25}
+.wsum small{display:block;font-size:12px;color:var(--mu)}
+.filters{display:grid;gap:8px}
+.seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+#w-chart{height:220px}
+.more{display:block;margin:6px auto 0}
+.advice{margin-bottom:12px;border:1px solid var(--prs)}
+.advice .st{font-size:16px;font-weight:700;margin:0 0 8px}
+.advice ul{margin:8px 0 0;padding-left:1.2em}
+.advice .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.advice .facts div{background:var(--sf);border-radius:12px;padding:10px}
+.advice .facts b{display:block;font-size:17px}
 </style>
 </head>
 <body>
@@ -303,62 +337,56 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
     </div>
     <div class="week" id="r-week"></div>
   </div>
-  <div id="r-form"></div>
-  <button class="btn dng full" id="r-clear" type="button"><svg class="i"><use href="#ic-del"/></svg>この日の食事・飲み物・運動をクリア</button>
-  <div class="sec">最近の記録<small>タップで開く</small></div>
-  <div class="card"><ul class="hist" id="r-hist"></ul></div>
+  <div class="card daylist" id="r-day"></div>
+  <div class="wkstat" id="r-wk"></div>
+  <details class="card fold">
+    <summary>これまでの記録</summary>
+    <ul class="hist" id="r-hist"></ul>
+  </details>
+  <button class="btn dng full" id="r-clear" type="button" style="margin-top:6px"><svg class="i"><use href="#ic-del"/></svg>この日の食事・飲み物・運動をクリア</button>
 </section>
 
 <!-- WEIGHT -->
 <section id="v-weight" class="view" hidden aria-label="体重">
-  <div class="top"><div><span class="ov" id="w-ov">目標 60.0kg</span><h1>体重</h1></div></div>
-  <form class="card" id="w-form" novalidate>
-    <div class="edate"><label class="chip"><svg class="i" style="width:16px;height:16px"><use href="#ic-cal"/></svg><span id="w-dlabel"></span><input type="date" id="w-date" aria-label="記録する日"></label></div>
-    <div class="er">
-      <button class="step" type="button" data-st="-0.1" aria-label="0.1kg減らす">−0.1</button>
-      <input class="wval num" id="w-val" type="number" inputmode="decimal" step="0.1" min="30" max="200" placeholder="--.-" aria-label="体重（kg）">
-      <span class="u">kg</span>
-      <button class="step" type="button" data-st="0.1" aria-label="0.1kg増やす">+0.1</button>
-    </div>
-    <button class="btn pri full" id="w-sub" type="submit">記録する</button>
-    <p class="err" id="w-err" aria-live="polite"></p>
-  </form>
-  <div class="sec">推移</div>
+  <div class="top"><div><span class="ov" id="w-ov">目標 60.0kg</span><h1>体重</h1></div><button class="btn pri" id="w-add" type="button">＋ 記録する</button></div>
   <div class="card">
-    <div class="seg" id="w-range" role="group" aria-label="表示する期間">
-      <button type="button" data-r="30" aria-pressed="true">1か月</button>
-      <button type="button" data-r="90" aria-pressed="false">3か月</button>
-      <button type="button" data-r="0" aria-pressed="false">目標日まで</button>
+    <div class="wsum">
+      <div><span class="lab">最新</span><b class="num" id="w-last">--</b><small id="w-lastd"></small></div>
+      <div><span class="lab">この期間の変化</span><b class="num" id="w-chg">--</b><small id="w-chgd"></small></div>
+      <div><span class="lab">目標ペースとの差</span><b class="num" id="w-pace">--</b><small id="w-paced"></small></div>
+    </div>
+    <div class="filters">
+      <div class="seg s4" id="w-range" role="group" aria-label="表示する期間">
+        <button type="button" data-r="30" aria-pressed="true">1か月</button>
+        <button type="button" data-r="90" aria-pressed="false">3か月</button>
+        <button type="button" data-r="180" aria-pressed="false">半年</button>
+        <button type="button" data-r="0" aria-pressed="false">全期間</button>
+      </div>
+      <div class="seg" id="w-gran" role="group" aria-label="表示の単位">
+        <button type="button" data-g="d" aria-pressed="true">日ごと</button>
+        <button type="button" data-g="w" aria-pressed="false">週平均</button>
+        <button type="button" data-g="m" aria-pressed="false">月平均</button>
+      </div>
     </div>
     <div class="chwrap"><svg id="w-chart" role="img" aria-label="体重の推移と目標ペースのグラフ"></svg><div class="tip num" id="w-tip" hidden></div></div>
-    <div class="legend" style="margin-top:6px"><span><i></i>体重</span><span><i class="p"></i>目標ペース</span><span><i class="g"></i>目標</span><span style="margin-left:auto">触ると値が出ます</span></div>
+    <div class="legend" style="margin-top:6px"><span><i></i><span id="w-leg">体重</span></span><span><i class="p"></i>目標ペース</span><span><i class="g"></i>目標</span><span style="margin-left:auto">触ると値が出ます</span></div>
   </div>
-  <div class="stats" style="margin-top:12px">
-    <div><span class="lab">今週の平均</span><b class="num" id="s-wk">--</b><small id="s-wkd"></small></div>
-    <div><span class="lab">目標ペースとの差</span><b class="num" id="s-pace">--</b><small id="s-paced"></small></div>
-    <div><span class="lab">開始から</span><b class="num" id="s-tot">--</b><small id="s-totd"></small></div>
-  </div>
-  <div class="sec">週ごとの平均<small>月曜はじまり</small></div>
-  <div class="card" id="w-weeks"></div>
-  <div class="sec">月ごとの変化</div>
-  <div class="card" id="w-months"></div>
-  <div class="sec">記録一覧</div>
-  <div class="card"><ul class="wlist" id="w-list"></ul></div>
-  <div class="sec">連携と設定</div>
-  <div class="card note"><svg class="i"><use href="#ic-info"/></svg><span><b style="color:var(--ink)">Health Connect 連携</b><br>今後対応予定（現在は未設定）。それまでは体重計の値をここに入力してください。</span></div>
-  <details class="card" style="margin-top:10px">
-    <summary>目標の設定</summary>
+  <div class="sec"><span id="w-tt">記録一覧</span><small id="w-ts"></small></div>
+  <div class="card" id="w-table"></div>
+  <details class="card fold" style="margin-top:16px">
+    <summary>設定とデータ</summary>
+    <h4 class="fh">目標の設定</h4>
     <form class="setg" id="set-form" novalidate>
       <label>開始時の体重（kg）<input type="number" id="set-start" inputmode="decimal" step="0.1"></label>
       <label>目標体重（kg）<input type="number" id="set-goal" inputmode="decimal" step="0.1"></label>
       <label>開始日<input type="date" id="set-sd"></label>
       <label>目標日<input type="date" id="set-gd"></label>
       <p class="err" id="set-msg" aria-live="polite"></p>
-      <button class="btn pri" type="submit" style="grid-column:1/-1">保存する</button>
+      <button class="btn pri" type="submit" style="grid-column:1/-1">目標を保存する</button>
     </form>
-  </details>
-  <details class="card" style="margin-top:10px" id="bk">
-    <summary>データのバックアップ・移動</summary>
+    <h4 class="fh">Health Connect 連携</h4>
+    <p class="sm" style="margin:0">今後対応予定（現在は未設定）。それまでは体重計の値を「記録する」から入力してください。</p>
+    <h4 class="fh">データのバックアップ・移動</h4>
     <p class="sm" style="margin:0 0 10px" id="bk-note"></p>
     <div class="copyrow" style="margin-top:0">
       <button class="btn pri" type="button" id="bk-copy">記録をコピー</button>
@@ -371,7 +399,8 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
       <label class="btn" data-pwa style="position:relative">ファイルから読み込む<input type="file" id="bk-file" accept="application/json,.json,.txt" style="position:absolute;inset:0;opacity:0;width:100%"></label>
     </div>
     <p class="err" id="bk-msg" aria-live="polite" style="text-align:left"></p>
-    <p class="sm" style="margin:14px 0 6px"><b style="color:var(--ink)">自動バックアップ</b><br>アプリが新しくなったときと毎日1回、このスマホの中に自動で控えを取っています（最新6件）。記録が消えたときは、ここから戻せます。今ある記録は書き換えず、空いているところだけを控えから埋めます（消した記録も戻ります）。</p>
+    <h4 class="fh">自動バックアップ</h4>
+    <p class="sm" style="margin:0 0 6px">アプリが新しくなったときと毎日1回、このスマホの中に自動で控えを取っています（最新6件）。記録が消えたときは、ここから戻せます。今ある記録は書き換えず、空いているところだけを控えから埋めます（消した記録も戻ります）。</p>
     <ul class="wlist" id="bk-auto"></ul>
   </details>
 </section>
@@ -379,6 +408,13 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
 <!-- GUIDE -->
 <section id="v-guide" class="view gd" hidden aria-label="ガイド">
   <div class="top"><div><span class="ov">食事・作り置き・お酒</span><h1>ガイド</h1></div></div>
+
+  <div class="card advice">
+    <div class="mh"><h3>今の状況とこれから</h3><span class="lab" id="adv-date"></span></div>
+    <div id="adv-body"></div>
+    <div class="copyrow"><button class="btn" id="adv-copy" type="button">Claudeに相談する内容をコピー</button><span class="sm" id="adv-msg" aria-live="polite"></span></div>
+    <p class="sm" style="margin:8px 0 0">記録から毎回計算し直しています。コピーした内容をClaudeに貼り付けると、もっと詳しく相談できます。</p>
+  </div>
 
   <details class="card" open>
     <summary>方針</summary>
@@ -521,6 +557,18 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
     <p class="err" id="q-err" aria-live="polite"></p>
   </form>
 </dialog>
+<dialog class="sheet" id="mdlg" aria-labelledby="m-title">
+  <div class="grab"></div>
+  <form class="in" id="m-form" novalidate>
+    <h2 id="m-title"></h2>
+    <p class="lab" id="m-date" style="text-align:center;margin:-4px 0 12px"></p>
+    <div class="opts" id="m-opts"></div>
+    <input class="free" id="m-free" type="text" aria-label="自由入力">
+    <p class="lab" id="m-hint" style="margin:8px 2px 0"></p>
+    <div class="sbtn"><button class="btn" type="button" id="m-cancel">閉じる</button><button class="btn pri" type="submit">保存する</button></div>
+  </form>
+</dialog>
+
 
 <div class="snack" id="snack" role="status" aria-live="polite"><span id="snack-t"></span><button type="button" id="snack-u" hidden>元に戻す</button></div>
 
@@ -560,7 +608,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-check"/></svg>';
 
 /* ---------- state ---------- */
-const S={days:{},set:{},pend:{},mode:'wait',col:null,view:'home',rd:today(),range:30,synced:false};
+const S={days:{},set:{},pend:{},mode:'wait',col:null,view:'home',rd:today(),range:30,gran:'d',synced:false};
 function emptyDay(d){return {d,w:null,m:{b:{c:[],t:''},l:{c:[],t:''},d:{c:[],t:''}},dr:[],drt:'',ex:false,u:0}}
 function norm(v,id){
   // keeps any fields it doesn't know about, so data written by a newer version is not lost
@@ -586,7 +634,7 @@ const getDay=d=>S.days[d]?clone(S.days[d]):emptyDay(d);
    Rules for future changes (see DEVELOPMENT.md):
    - never rename KEY; change the data format only through migrate()
    - every app update first keeps a copy of the stored data (BK_PREFIX), plus one copy a day */
-const APP_VER='2026.12.31-2',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
+const APP_VER='2026.12.31-3',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BK_PREFIX))ks.push(k)}}catch(e){}return ks.sort()}
@@ -718,7 +766,7 @@ function renderHome(){
   $('h-tiles').innerHTML=tiles.map(o=>{const lab=o.n+(o.on?' 記録済み':' 未記録');
     if(o.k==='w')return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="w" aria-label="'+lab+'"><span class="ck">'+CK+'</span>'+o.n+'</button>';
     if(o.k==='ex')return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="ex" aria-pressed="'+o.on+'" aria-label="今日の運動"><span class="ck">'+CK+'</span>'+o.n+'</button>';
-    return '<a class="tile'+(o.on?' on':'')+'" href="#record" data-m="'+o.k+'" aria-label="'+lab+'"><span class="ck">'+CK+'</span>'+o.n+'</a>'}).join('');
+    return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="'+o.k+'" aria-label="'+lab+'"><span class="ck">'+CK+'</span>'+o.n+'</button>'}).join('');
   $('h-count').textContent=tiles.filter(o=>o.on).length+' / 5';
   renderBanner();
 }
@@ -734,8 +782,10 @@ function renderBanner(){
 }
 
 /* ---------- record ---------- */
-function rewardCount(d){const wk=weekKey(d);return Object.values(S.days).filter(x=>weekKey(x.d)===wk&&x.m.l.c.includes(REWARD)).length}
-function drinkCount(d){const wk=weekKey(d);return Object.values(S.days).filter(x=>weekKey(x.d)===wk&&x.dr.includes('お酒')).length}
+function weekCount(d,fn){const wk=weekKey(d);return Object.values(S.days).filter(x=>weekKey(x.d)===wk&&fn(x)).length}
+const rewardCount=d=>weekCount(d,x=>x.m.l.c.includes(REWARD));
+const drinkCount=d=>weekCount(d,x=>x.dr.includes('お酒'));
+const exCount=d=>weekCount(d,x=>x.ex);
 function renderWeek(){
   const t=today(),wk=weekKey(S.rd);
   $('r-dlabel').textContent=jp(S.rd);$('r-date').value=S.rd;$('r-date').max=t;
@@ -745,24 +795,19 @@ function renderWeek(){
     h+='<button type="button" data-d="'+d+'"'+(d===S.rd?' aria-current="date"':'')+(fut?' disabled':'')+(d===t?' class="td"':'')+' aria-label="'+esc(jp(d))+'">'+WD[pd(d).getDay()]+'<b class="num">'+pd(d).getDate()+'</b><span class="dots">'+dots+'</span></button>'}
   $('r-week').innerHTML=h;
 }
-function optRow(attr,val,checked){return '<label class="opt"><input type="checkbox" '+attr+' value="'+esc(val)+'"'+(checked?' checked':'')+'><span class="bx">'+CK+'</span><span>'+esc(val)+'</span></label>'}
-function renderRecordForm(){
-  const d=S.rd,x=getDay(d);
-  let h=MEALS.map(m=>'<div class="card mcard" id="f-'+m.k+'"><div class="mh"><h3>'+m.n+'</h3><span class="chip" data-stc="'+m.k+'"></span></div>'+
-    (m.k==='l'?'<p class="lab" style="margin:-4px 0 8px" id="r-rw"></p>':'')+
-    '<div class="opts">'+m.o.map(o=>optRow('data-m="'+m.k+'"',o,x.m[m.k].c.includes(o))).join('')+'</div>'+
-    '<input class="free" type="text" data-t="'+m.k+'" placeholder="その他（自由に入力）" value="'+esc(x.m[m.k].t)+'" aria-label="'+m.n+'の自由入力"></div>').join('');
-  h+='<div class="card mcard"><div class="mh"><h3>飲み物</h3><span class="lab" id="r-dc"></span></div><div class="chips">'+DRINKS.map(o=>optRow('data-dr="1"',o,x.dr.includes(o))).join('')+'</div>'+
-    '<input class="free" type="text" data-drt="1" placeholder="量や種類のメモ（例：ビール1缶）" value="'+esc(x.drt)+'" aria-label="飲み物のメモ"></div>';
-  h+='<div class="card mcard"><label class="sw"><span><b>運動</b><br><span class="lab">やったらオンにする</span></span><input type="checkbox" data-ex="1" role="switch"'+(x.ex?' checked':'')+'><span class="tr"></span></label></div>';
-  $('r-form').innerHTML=h;
-  S.formFor=d;S.formU=x.u;renderCounts();
-}
-function renderCounts(){
-  const rw=$('r-rw');if(rw){const n=rewardCount(S.rd);rw.textContent='今週のご褒美 '+n+'回'+(n>1?'（目安は週1回）':'')}
-  const dc=$('r-dc');if(dc)dc.textContent='今週のお酒 '+drinkCount(S.rd)+'日';
+const CHEV='<svg class="i chev" viewBox="0 0 24 24"><use href="#ic-r"/></svg>';
+function mealText(x,k){const m=x.m[k],a=m.c.slice();if(m.t.trim())a.push(m.t.trim());return a.join('、')}
+function drinkText(x){const a=x.dr.slice();if(x.drt.trim())a.push(x.drt.trim());return a.join('、')}
+function renderDay(){
   const x=getDay(S.rd);
-  for(const m of MEALS){const c=document.querySelector('[data-stc="'+m.k+'"]');if(c){const on=hasMeal(x,m.k);c.className='chip'+(on?' ok':'');c.textContent=on?'記録済み':'未記録'}}
+  const row=(k,lab,on,val)=>'<button class="drow'+(on?' on':'')+'" type="button" data-open="'+k+'"><span class="dot"></span><span class="rk">'+lab+'</span><span class="rv">'+esc(val)+'</span>'+CHEV+'</button>';
+  let h=row('w','体重',x.w!=null,x.w!=null?f1(x.w)+' kg':'未記録');
+  for(const m of MEALS)h+=row(m.k,m.n,hasMeal(x,m.k),hasMeal(x,m.k)?mealText(x,m.k):'未記録');
+  h+=row('dr','飲み物',x.dr.length>0||!!x.drt.trim(),drinkText(x)||'未記録');
+  h+='<label class="drow sw'+(x.ex?' on':'')+'"><span class="dot"></span><span class="rk">運動</span><span class="rv">'+(x.ex?'やった':'まだ')+'</span><input type="checkbox" id="r-ex" role="switch"'+(x.ex?' checked':'')+'><span class="tr"></span></label>';
+  $('r-day').innerHTML=h;
+  const rw=rewardCount(S.rd),dc=drinkCount(S.rd),ec=exCount(S.rd);
+  $('r-wk').innerHTML='<div><span>今週のご褒美</span><b class="num'+(rw>1?' wa':'')+'">'+rw+'回</b></div><div><span>今週のお酒</span><b class="num">'+dc+'日</b></div><div><span>今週の運動</span><b class="num">'+ec+'日</b></div>';
 }
 function renderHist(){
   const list=Object.values(S.days).sort((a,b)=>a.d<b.d?1:-1).slice(0,30);
@@ -770,52 +815,83 @@ function renderHist(){
     MEALS.map(m=>'<span class="tg'+(hasMeal(x,m.k)?' on':'')+'">'+m.n[0]+'</span>').join('')+'<span class="tg'+(x.ex?' on':'')+'">運動</span>'+(x.dr.includes('お酒')?'<span class="tg">酒</span>':'')+'</span></button></li>').join('')
     :'<li class="empty">まだ記録がありません</li>';
 }
-function renderRecord(remote){
-  const f=document.activeElement,typing=f&&$('r-form').contains(f)&&f.type==='text';
-  renderWeek();
-  const x=getDay(S.rd);
-  if(S.formFor!==S.rd||(remote&&!typing&&x.u!==S.formU))renderRecordForm();else renderCounts();
-  renderHist();
+function renderRecord(){renderWeek();renderDay();renderHist()}
+
+/* ---------- meal and drink sheet ---------- */
+const mdlg=$('mdlg');
+function openMeal(k,d){
+  d=d||S.rd;const x=getDay(d);S.sheet={k,d};
+  const isDr=k==='dr',m=MEALS.find(q=>q.k===k);
+  $('m-title').textContent=isDr?'飲み物':m.n;$('m-date').textContent=jp(d);
+  const opts=isDr?DRINKS:m.o,sel=isDr?x.dr:x.m[k].c;
+  $('m-opts').innerHTML=opts.map(o=>'<label class="opt"><input type="checkbox" value="'+esc(o)+'"'+(sel.includes(o)?' checked':'')+'><span class="bx">'+CK+'</span><span>'+esc(o)+'</span></label>').join('');
+  $('m-free').value=isDr?x.drt:x.m[k].t;
+  $('m-free').placeholder=isDr?'量や種類のメモ（例：ビール1缶）':'その他（自由に入力）';
+  $('m-hint').textContent=k==='l'?'今週のご褒美 '+rewardCount(d)+'回（目安は週1回）':isDr?'今週のお酒 '+drinkCount(d)+'日':'いくつでも選べます';
+  try{mdlg.showModal()}catch(e){mdlg.setAttribute('open','')}
 }
+$('m-opts').addEventListener('change',e=>{
+  // 「抜き」は他の候補と同時に選べない
+  const t=e.target;if(!t.checked)return;
+  const all=[...$('m-opts').querySelectorAll('input')];
+  if(t.value==='抜き')all.forEach(i=>{if(i!==t)i.checked=false});
+  else all.forEach(i=>{if(i.value==='抜き')i.checked=false});
+});
+$('m-cancel').addEventListener('click',()=>mdlg.close());
+mdlg.addEventListener('click',e=>{if(e.target===mdlg)mdlg.close()});
+$('m-form').addEventListener('submit',e=>{e.preventDefault();if(!S.sheet)return;
+  const {k,d}=S.sheet,x=getDay(d),prev=getDay(d),sel=[...$('m-opts').querySelectorAll('input:checked')].map(i=>i.value),txt=$('m-free').value;
+  if(k==='dr'){x.dr=sel;x.drt=txt}else{x.m[k].c=sel;x.m[k].t=txt}
+  if(JSON.stringify(Object.assign({},x,{u:0}))!==JSON.stringify(Object.assign({},prev,{u:0}))){putDay(x);snack(jp(d)+'の'+$('m-title').textContent+'を保存しました',()=>putDay(prev))}
+  mdlg.close();
+});
 
 /* ---------- weight ---------- */
-let chartPts=[],chartMap=null,chartOpt=null;
+let chartPts=[],chartMap=null,chartOpt=null,tblAll=false;
+function aggregate(ws,g){
+  if(g==='d')return ws.map(p=>({d:p.d,w:p.w,n:1,k:p.d}));
+  const grp=groupBy(ws,g==='w'?weekKey:d=>d.slice(0,7)+'-01');
+  return Object.keys(grp).sort().map(k=>({k,d:g==='w'?addD(k,3):k.slice(0,8)+'15',w:avg(grp[k].map(p=>p.w)),n:grp[k].length,first:grp[k][0].w,last:grp[k][grp[k].length-1].w}));
+}
+function rangeOf(s,ws){const t=today(),r=S.range;if(r)return [addD(t,-r),t];return [ws.length&&ws[0].d<s.sd?ws[0].d:s.sd,s.gd>t?s.gd:t]}
 function renderWeight(){
-  const ws=weights(),s=settings(),t=today();
+  const ws=weights(),s=settings(),t=today(),g=S.gran;
   $('w-ov').textContent='目標 '+f1(s.goal)+'kg ・ '+jp(s.gd).replace(/（.）/,'')+'まで';
-  const r=S.range;
-  for(const b of $('w-range').children)b.setAttribute('aria-pressed',String(+b.dataset.r===r));
-  let d0,d1;
-  if(r){d0=addD(t,-r);d1=t}else{d0=ws.length&&ws[0].d<s.sd?ws[0].d:s.sd;d1=s.gd>t?s.gd:t}
-  chartPts=ws.filter(p=>p.d>=d0&&p.d<=d1);
-  chartOpt={s,pts:chartPts,d0,d1,goal:!r};
+  for(const b of $('w-range').children)b.setAttribute('aria-pressed',String(+b.dataset.r===S.range));
+  for(const b of $('w-gran').children)b.setAttribute('aria-pressed',String(b.dataset.g===g));
+  const [d0,d1]=rangeOf(s,ws);
+  const inR=ws.filter(p=>p.d>=d0&&p.d<=d1);
+  const agg=aggregate(inR,g);
+  chartPts=agg;chartOpt={s,pts:agg,d0,d1,goal:!S.range||S.range>=180};
   chartMap=drawChart($('w-chart'),chartOpt);$('w-tip').hidden=true;
-  const wk=groupBy(ws,weekKey),mo=groupBy(ws,d=>d.slice(0,7));
-  const wkKeys=Object.keys(wk).sort().reverse(),moKeys=Object.keys(mo).sort().reverse();
-  const wa=k=>avg(wk[k].map(p=>p.w)),ma=k=>avg(mo[k].map(p=>p.w));
-  const cw=weekKey(t);
-  $('s-wk').textContent=wk[cw]?f1(wa(cw)):'--';
-  const pw=wkKeys.find(k=>k<cw);$('s-wkd').textContent=wk[cw]&&pw?'kg ・ 前週比 '+sg(wa(cw)-wa(pw)):'kg';
+  $('w-leg').textContent=g==='d'?'体重':g==='w'?'週平均':'月平均';
   const lw=ws[ws.length-1];
-  if(lw&&lw.d>=s.sd){const dv=lw.w-paceAt(lw.d,s);$('s-pace').textContent=sg(dv);$('s-pace').className='num '+(dv>0.15?'up':'dn');$('s-paced').textContent=dv>0.15?'kg 遅れ':dv<-0.15?'kg 先行':'kg ほぼ予定どおり'}
-  else{$('s-pace').textContent='--';$('s-pace').className='num';$('s-paced').textContent=''}
-  $('s-tot').textContent=lw?sg(lw.w-s.start):'--';$('s-totd').textContent='kg（'+md(s.sd)+'から）';
-  const cls=v=>v<-0.05?'dn':v>0.05?'up':'';
-  $('w-weeks').innerHTML=wkKeys.length?'<table><thead><tr><th>週</th><th>平均</th><th>前週比</th><th>予定</th></tr></thead><tbody>'+
-    wkKeys.slice(0,8).map((k,i)=>{const p=wkKeys[i+1],dv=p?wa(k)-wa(p):null;return '<tr><td>'+esc(md(k))+'〜</td><td class="num"><b>'+f1(wa(k))+'</b></td><td class="num '+(dv==null?'':cls(dv))+'">'+(dv==null?'—':sg(dv))+'</td><td class="num" style="color:var(--mu)">'+f1(paceAt(addD(k,3),s))+'</td></tr>'}).join('')+'</tbody></table>'
-    :'<p class="empty">体重を記録すると表示されます</p>';
-  $('w-months').innerHTML=moKeys.length?'<table><thead><tr><th>月</th><th>平均</th><th>前月比</th><th>月内の変化</th></tr></thead><tbody>'+
-    moKeys.slice(0,12).map((k,i)=>{const p=moKeys[i+1],dv=p?ma(k)-ma(p):null,a=mo[k],ch=a[a.length-1].w-a[0].w;return '<tr><td>'+(+k.slice(0,4))+'年'+(+k.slice(5))+'月</td><td class="num"><b>'+f1(ma(k))+'</b></td><td class="num '+(dv==null?'':cls(dv))+'">'+(dv==null?'—':sg(dv))+'</td><td class="num '+(a.length>1?cls(ch):'')+'">'+(a.length>1?sg(ch):'—')+'</td></tr>'}).join('')+'</tbody></table>'
-    :'<p class="empty">体重を記録すると表示されます</p>';
-  const rev=ws.slice().reverse();
-  $('w-list').innerHTML=rev.length?rev.slice(0,120).map((p,i)=>{const prev=rev[i+1],dv=prev?p.w-prev.w:null;return '<li><span class="d">'+esc(jp(p.d))+'</span><span class="v num">'+f1(p.w)+'</span><span class="df num '+(dv==null?'':cls(dv))+'">'+(dv==null?'':sg(dv))+'</span><button class="icb" type="button" data-edit="'+esc(p.d)+'" aria-label="'+esc(jp(p.d))+'を編集"><svg class="i"><use href="#ic-edit"/></svg></button><button class="icb" type="button" data-wdel="'+esc(p.d)+'" aria-label="'+esc(jp(p.d))+'を削除"><svg class="i"><use href="#ic-del"/></svg></button></li>'}).join('')
-    :'<li class="empty">まだ記録がありません</li>';
-  updWForm(false);
+  $('w-last').textContent=lw?f1(lw.w):'--';$('w-lastd').textContent=lw?'kg ・ '+md(lw.d):'';
+  if(inR.length>1){const ch=inR[inR.length-1].w-inR[0].w;$('w-chg').textContent=sg(ch);$('w-chg').className='num '+(ch<-0.05?'dn':ch>0.05?'up':'');$('w-chgd').textContent='kg ・ '+md(inR[0].d)+'〜'+md(inR[inR.length-1].d)}
+  else{$('w-chg').textContent='--';$('w-chg').className='num';$('w-chgd').textContent='記録が2件以上で表示'}
+  if(lw&&lw.d>=s.sd){const dv=lw.w-paceAt(lw.d,s);$('w-pace').textContent=sg(dv);$('w-pace').className='num '+(dv>0.15?'up':'dn');$('w-paced').textContent=dv>0.15?'kg 遅れ':dv<-0.15?'kg 先行':'kg 予定どおり'}
+  else{$('w-pace').textContent='--';$('w-pace').className='num';$('w-paced').textContent=''}
+  renderTable(agg,g,s);
   if(!$('set-form').contains(document.activeElement)){$('set-start').value=f1(s.start);$('set-goal').value=f1(s.goal);$('set-sd').value=s.sd;$('set-gd').value=s.gd}
 }
+function renderTable(agg,g,s){
+  const cls=v=>v<-0.05?'dn':v>0.05?'up':'';
+  const rows=agg.slice().reverse(),lim=tblAll?rows.length:8;
+  $('w-tt').textContent=g==='d'?'記録一覧':g==='w'?'週ごとの平均':'月ごとの平均';
+  $('w-ts').textContent=rows.length?rows.length+'件':'';
+  if(!rows.length){$('w-table').innerHTML='<p class="empty">この期間の記録はありません</p>';return}
+  let h;
+  if(g==='d'){
+    h='<ul class="wlist">'+rows.slice(0,lim).map((p,i)=>{const prev=rows[i+1],dv=prev?p.w-prev.w:null;return '<li><span class="d">'+esc(jp(p.d))+'</span><span class="v num">'+f1(p.w)+'</span><span class="df num '+(dv==null?'':cls(dv))+'">'+(dv==null?'':sg(dv))+'</span><button class="icb" type="button" data-edit="'+esc(p.d)+'" aria-label="'+esc(jp(p.d))+'を編集"><svg class="i"><use href="#ic-edit"/></svg></button><button class="icb" type="button" data-wdel="'+esc(p.d)+'" aria-label="'+esc(jp(p.d))+'を削除"><svg class="i"><use href="#ic-del"/></svg></button></li>'}).join('')+'</ul>';
+  }else{
+    const lab=p=>g==='w'?md(p.k)+'〜':(+p.k.slice(0,4))+'年'+(+p.k.slice(5,7))+'月';
+    h='<table><thead><tr><th>'+(g==='w'?'週':'月')+'</th><th>平均</th><th>'+(g==='w'?'前週比':'前月比')+'</th><th>予定</th><th>回数</th></tr></thead><tbody>'+
+      rows.slice(0,lim).map((p,i)=>{const prev=rows[i+1],dv=prev?p.w-prev.w:null;return '<tr><td>'+esc(lab(p))+'</td><td class="num"><b>'+f1(p.w)+'</b></td><td class="num '+(dv==null?'':cls(dv))+'">'+(dv==null?'—':sg(dv))+'</td><td class="num" style="color:var(--mu)">'+f1(paceAt(p.d,s))+'</td><td class="num">'+p.n+'</td></tr>'}).join('')+'</tbody></table>';
+  }
+  if(rows.length>8)h+='<button class="btn ghost more" type="button" id="w-more">'+(tblAll?'たたむ':'すべて表示（'+rows.length+'件）')+'</button>';
+  $('w-table').innerHTML=h;
+}
 function prefill(d){const x=S.days[d];if(x&&x.w!=null)return f1(x.w);const ws=weights().filter(p=>p.d<=d);return ws.length?f1(ws[ws.length-1].w):''}
-function updWForm(fill){const d=$('w-date').value;if(!isDate(d))return;$('w-dlabel').textContent=d===today()?'今日':jp(d);if(fill)$('w-val').value=prefill(d);
-  $('w-sub').textContent=S.days[d]&&S.days[d].w!=null?'更新する':'記録する'}
 function chartHover(e){
   if(!chartMap||!chartPts.length)return;
   const svg=$('w-chart'),r=svg.getBoundingClientRect(),px=e.clientX-r.left;
@@ -823,11 +899,65 @@ function chartHover(e){
   if(!best)return;
   chartMap=drawChart(svg,Object.assign({},chartOpt,{hover:best}));
   const tip=$('w-tip');tip.hidden=false;
-  tip.textContent=md(best.d)+'  '+f1(best.w)+'kg（予定 '+f1(paceAt(best.d,chartOpt.s))+'）';
-  tip.style.left=Math.max(80,Math.min(r.width-80,chartMap.x(best.d)))+'px';
+  const lab=S.gran==='d'?md(best.d):S.gran==='w'?md(best.k)+'〜の週':(+best.k.slice(5,7))+'月';
+  tip.textContent=lab+'  '+f1(best.w)+'kg（予定 '+f1(paceAt(best.d,chartOpt.s))+'）';
+  tip.style.left=Math.max(90,Math.min(r.width-90,chartMap.x(best.d)))+'px';
 }
 
-function renderAll(remote){renderHome();renderRecord(remote);renderWeight()}
+/* ---------- advice ---------- */
+function slopePerWeek(pts){
+  if(pts.length<3)return null;
+  const xs=pts.map(p=>diffD(pts[0].d,p.d)),ys=pts.map(p=>p.w),mx=avg(xs),my=avg(ys);
+  let a=0,b=0;for(let i=0;i<xs.length;i++){a+=(xs[i]-mx)*(ys[i]-my);b+=(xs[i]-mx)**2}
+  return b?a/b*7:null;
+}
+function analyze(){
+  const t=today(),s=settings(),ws=weights(),lw=ws[ws.length-1];
+  const rec=ws.filter(p=>p.d>=addD(t,-13));
+  const rate=slopePerWeek(rec);
+  const target=(s.start-s.goal)/Math.max(1,diffD(s.sd,s.gd))*7;
+  const last7=Object.values(S.days).filter(x=>x.d>addD(t,-7)&&x.d<=t);
+  const st={ex:last7.filter(x=>x.ex).length,alc:last7.filter(x=>x.dr.includes('お酒')).length,rw:last7.filter(x=>x.m.l.c.includes(REWARD)).length,
+    days:last7.filter(x=>MEALS.every(m=>hasMeal(x,m.k))).length,wdays:last7.filter(x=>x.w!=null).length};
+  const dv=lw&&lw.d>=s.sd?lw.w-paceAt(lw.d,s):null;
+  let eta=null;if(lw&&rate!=null&&rate<-0.05)eta=addD(lw.d,Math.round((lw.w-s.goal)/(-rate)*7));
+  return {t,s,ws,lw,rec,rate,target,st,dv,eta};
+}
+function renderAdvice(){
+  const a=analyze(),tips=[];let status;
+  $('adv-date').textContent=jp(a.t)+'時点';
+  if(a.rate==null){status='直近2週間の体重が3回以上たまると、ペースと見通しを出します。まずは朝、トイレの後に量る習慣から始めましょう。'}
+  else if(a.rate<-Math.max(0.7,a.target*2)){status='落ちるペースが速めです。筋肉を残すため、食事を減らしすぎないようにしましょう。';tips.push('タンパク質を1日110〜130g、3食に分けてとる');tips.push('朝食を抜く日を減らす')}
+  else if(a.rate<=-a.target*0.7){status='目標ペースどおりに進んでいます。今の食事と運動を続けましょう。'}
+  else if(a.rate<-0.05){status='減ってはいますが、目標ペースより少しゆっくりです。'}
+  else{status='この2週間は横ばいか、少し増えています。体重は水分でも上下するので、まずは1週間続けて様子を見ましょう。'}
+  const slow=a.rate!=null&&a.rate>-a.target*0.7;
+  if(a.st.rw>1)tips.push('この7日間のご褒美が'+a.st.rw+'回です。週1回に抑えると目標ペースに近づきます');
+  if(a.st.alc>=2)tips.push('この7日間でお酒の日が'+a.st.alc+'日あります。夜の1杯を炭酸水に置き換えてみましょう');
+  if(a.st.ex<3)tips.push('この7日間で運動した日が'+a.st.ex+'日です。筋肉を保つため、週3日を目安にしましょう');
+  if(slow&&a.st.rw<=1&&a.st.alc<2)tips.push('夕食の主食を控える（夜は低糖質）を、今週は毎日続けてみましょう');
+  if(a.st.wdays<4)tips.push('この7日間で体重を量った日が'+a.st.wdays+'日です。毎朝量ると傾向がはっきりします');
+  let h='<p class="st">'+esc(status)+'</p><div class="facts">';
+  h+='<div><span class="lab">直近2週間のペース</span><b class="num">'+(a.rate==null?'--':sg(a.rate)+'kg/週')+'</b><span class="lab">目標 −'+f1(a.target)+'kg/週</span></div>';
+  h+='<div><span class="lab">目標ペースとの差</span><b class="num">'+(a.dv==null?'--':sg(a.dv)+'kg')+'</b><span class="lab">'+(a.dv==null?'':a.dv>0.15?'遅れ':a.dv<-0.15?'先行':'予定どおり')+'</span></div>';
+  h+='<div><span class="lab">今のペースでの到達</span><b class="num">'+(a.eta?esc(md(a.eta)):'--')+'</b><span class="lab">目標日 '+esc(md(a.s.gd))+'</span></div>';
+  h+='<div><span class="lab">この7日間</span><b class="num">運動'+a.st.ex+'日</b><span class="lab">お酒'+a.st.alc+'日・ご褒美'+a.st.rw+'回</span></div></div>';
+  if(tips.length)h+='<ul>'+tips.slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  $('adv-body').innerHTML=h;
+}
+function adviceText(){
+  const a=analyze(),wk=aggregate(a.ws.filter(p=>p.d>=addD(a.t,-35)),'w');
+  return ['健康記録の相談',
+    '目標: '+f1(a.s.start)+'kg → '+f1(a.s.goal)+'kg（'+md(a.s.sd)+'〜'+md(a.s.gd)+'）',
+    '最新: '+(a.lw?f1(a.lw.w)+'kg（'+md(a.lw.d)+'）':'記録なし'),
+    '直近2週間のペース: '+(a.rate==null?'不明':sg(a.rate)+'kg/週')+'（目標 −'+f1(a.target)+'kg/週）',
+    '目標ペースとの差: '+(a.dv==null?'不明':sg(a.dv)+'kg'),
+    '週平均: '+(wk.length?wk.map(p=>md(p.k)+'〜 '+f1(p.w)+'kg').join(' / '):'なし'),
+    'この7日間: 運動'+a.st.ex+'日、お酒'+a.st.alc+'日、ご褒美'+a.st.rw+'回、3食とも記録'+a.st.days+'日',
+    'この状況で、来週どう過ごすとよいかアドバイスをください。'].join('\n');
+}
+
+function renderAll(){renderHome();renderRecord();renderWeight();renderAdvice()}
 
 /* ---------- snackbar ---------- */
 let snT=null,undoFn=null;
@@ -843,16 +973,17 @@ function showView(v){
   for(const a of document.querySelectorAll('nav.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='home')renderHome();if(v==='weight')renderWeight();if(v==='record')renderRecord();
 }
-window.addEventListener('hashchange',()=>{route();if(S.scrollTo){const el=$(S.scrollTo);S.scrollTo=null;if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),30)}});
+window.addEventListener('hashchange',route);
 
 /* ---------- home events ---------- */
 $('h-tiles').addEventListener('click',e=>{
-  const t=e.target.closest('[data-tile]');
-  if(t&&t.dataset.tile==='ex'){const x=getDay(today());x.ex=!x.ex;if(S.formFor===x.d)S.formFor=null;putDay(x);snack(x.ex?'今日の運動を記録しました':'今日の運動を取り消しました');return}
-  if(t&&t.dataset.tile==='w'){openW();return}
-  const a=e.target.closest('a[data-m]');if(a){S.rd=today();S.formFor=null;S.scrollTo='f-'+a.dataset.m}
+  const t=e.target.closest('[data-tile]');if(!t)return;
+  const k=t.dataset.tile;
+  if(k==='ex'){const x=getDay(today());x.ex=!x.ex;putDay(x);snack(x.ex?'今日の運動を記録しました':'今日の運動を取り消しました');return}
+  if(k==='w'){openW();return}
+  openMeal(k,today());
 });
-$('h-banner').addEventListener('click',()=>{S.rd=$('h-banner').dataset.go||today();S.formFor=null;location.hash='#record'});
+$('h-banner').addEventListener('click',()=>{S.rd=$('h-banner').dataset.go||today();location.hash='#record'});
 
 /* weight sheet */
 const dlg=$('wdlg');
@@ -873,46 +1004,31 @@ function saveWeight(d,v,errEl){
 }
 
 /* ---------- record events ---------- */
-function setRD(d){if(d>today())d=today();commitForm();S.rd=d;renderWeek();renderRecordForm()}
+function setRD(d){if(d>today())d=today();S.rd=d;renderRecord()}
 $('r-prev').addEventListener('click',()=>setRD(addD(S.rd,-7)));
 $('r-next').addEventListener('click',()=>setRD(addD(S.rd,7)));
 $('r-today').addEventListener('click',()=>setRD(today()));
 $('r-date').addEventListener('change',e=>{if(isDate(e.target.value))setRD(e.target.value)});
 $('r-week').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b&&!b.disabled)setRD(b.dataset.d)});
-function readForm(){
-  const x=getDay(S.rd),f=$('r-form');
-  for(const m of MEALS){x.m[m.k].c=[...f.querySelectorAll('input[data-m="'+m.k+'"]:checked')].map(i=>i.value);x.m[m.k].t=f.querySelector('input[data-t="'+m.k+'"]').value}
-  x.dr=[...f.querySelectorAll('input[data-dr]:checked')].map(i=>i.value);
-  x.drt=f.querySelector('input[data-drt]').value;
-  x.ex=f.querySelector('input[data-ex]').checked;
-  return x;
-}
-let tt=null;
-function commitForm(){clearTimeout(tt);tt=null;if(S.formFor!==S.rd||!$('r-form').firstChild)return;const x=readForm(),before=getDay(S.rd);
-  if(JSON.stringify(Object.assign({},x,{u:0}))===JSON.stringify(Object.assign({},before,{u:0})))return;
-  putDay(x);S.formU=(S.days[S.rd]||{u:0}).u}
-$('r-form').addEventListener('change',e=>{if(e.target.type==='checkbox')commitForm()});
-$('r-form').addEventListener('input',e=>{if(e.target.type==='text'){clearTimeout(tt);tt=setTimeout(commitForm,800)}});
-$('r-form').addEventListener('focusout',e=>{if(e.target.type==='text'&&tt)commitForm()});
+$('r-day').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(!b)return;const k=b.dataset.open;if(k==='w')openW(S.rd);else openMeal(k,S.rd)});
+$('r-day').addEventListener('change',e=>{if(e.target.id!=='r-ex')return;const x=getDay(S.rd);x.ex=e.target.checked;putDay(x)});
 $('r-hist').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;setRD(b.dataset.d);$('main').scrollTop=0});
 $('r-clear').addEventListener('click',()=>{
-  commitForm();const prev=getDay(S.rd);
+  const prev=getDay(S.rd);
   if(!hasNonWeight(prev)){snack('この日はまだ記録がありません');return}
-  const n=emptyDay(S.rd);n.w=prev.w;putDay(n);S.formFor=null;renderRecordForm();
-  snack(jp(S.rd)+'の記録をクリアしました',()=>{putDay(prev);S.formFor=null;renderRecordForm()})});
+  const n=emptyDay(S.rd);n.w=prev.w;putDay(n);
+  snack(jp(S.rd)+'の記録をクリアしました',()=>putDay(prev))});
 
 /* ---------- weight events ---------- */
-$('w-date').value=today();$('w-date').max=today();
-$('w-date').addEventListener('change',()=>updWForm(true));
-$('w-form').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)stepVal($('w-val'),+b.dataset.st)});
-$('w-form').addEventListener('submit',e=>{e.preventDefault();if(saveWeight($('w-date').value,$('w-val').value,$('w-err')))updWForm(false)});
-$('w-range').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;S.range=+b.dataset.r;renderWeight()});
+$('w-add').addEventListener('click',()=>openW());
+$('w-range').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;S.range=+b.dataset.r;tblAll=false;renderWeight()});
+$('w-gran').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;S.gran=b.dataset.g;tblAll=false;renderWeight()});
 $('w-chart').addEventListener('pointerdown',chartHover);
 $('w-chart').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)chartHover(e)});
 $('w-chart').addEventListener('pointerleave',()=>{if(chartOpt){chartMap=drawChart($('w-chart'),chartOpt);$('w-tip').hidden=true}});
-$('w-list').addEventListener('click',e=>{
-  const ed=e.target.closest('button[data-edit]');
-  if(ed){const d=ed.dataset.edit;$('w-date').value=d;updWForm(true);$('main').scrollTop=0;$('w-val').focus();return}
+$('w-table').addEventListener('click',e=>{
+  if(e.target.closest('#w-more')){tblAll=!tblAll;renderWeight();return}
+  const ed=e.target.closest('button[data-edit]');if(ed){openW(ed.dataset.edit);return}
   const dl=e.target.closest('button[data-wdel]');
   if(dl){const d=dl.dataset.wdel,prev=getDay(d),x=getDay(d);x.w=null;putDay(x);snack(jp(d)+'の体重を削除しました',()=>putDay(prev))}
 });
@@ -923,6 +1039,12 @@ $('set-form').addEventListener('submit',e=>{e.preventDefault();
   if(!isDate(sd)||!isDate(gd)||gd<=sd){$('set-msg').textContent='目標日は開始日より後にしてください';return}
   $('set-msg').textContent='';putSet({start:Math.round(st*10)/10,goal:Math.round(gl*10)/10,sd,gd});snack('目標を保存しました');
 });
+
+/* ---------- advice events ---------- */
+$('adv-copy').addEventListener('click',()=>{const t=adviceText();
+  const ok=()=>{$('adv-msg').textContent='コピーしました。Claudeのチャットに貼り付けてください'};
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();$('adv-msg').textContent=r?'コピーしました。Claudeのチャットに貼り付けてください':'コピーできませんでした'};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
 
 /* ---------- guide: shopping ---------- */
 let shopDone={};try{shopDone=JSON.parse(localStorage.getItem(SHOPKEY)||'{}')||{}}catch(e){}
@@ -965,7 +1087,7 @@ function mergeData(o,restore){
     if(!cur||(!restore&&v.u>cur.u)){if(isEmpty(v))continue;S.days[k]=v;S.pend[k]=v;n++}
     else if(restore){const x=fillMissing(cur,v);if(x){S.days[k]=x;S.pend[k]=x;n++}}}
   if(o.set){const st=normSet(o.set);if(st.u>(S.set.u||0)){S.set=st;S.pend.settings=st}}
-  saveLocal();flushAll();S.formFor=null;renderAll(true);renderAutoBk();
+  saveLocal();flushAll();renderAll(true);renderAutoBk();
   return n;
 }
 function importText(t){
@@ -996,7 +1118,7 @@ bkNote();renderAutoBk();
 const ro=new ResizeObserver(()=>{if(S.view==='home')renderHome();if(S.view==='weight'&&chartOpt)chartMap=drawChart($('w-chart'),chartOpt)});
 ro.observe($('h-spark'));ro.observe($('w-chart'));
 let lastDay=today();
-function dayTick(){if(today()!==lastDay){if(S.rd===lastDay)S.rd=today();lastDay=today();$('w-date').value=today();$('w-date').max=today();S.formFor=null;renderAll(true)}else if(S.view==='home')renderBanner()}
+function dayTick(){if(today()!==lastDay){if(S.rd===lastDay)S.rd=today();lastDay=today();renderAll(true)}else if(S.view==='home')renderBanner()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayTick()});
 setInterval(dayTick,60000);
 
@@ -1005,9 +1127,6 @@ function start(d){
   d=d||{};
   loadLocal();
   if(isDate(d.rd||'')&&d.rd<=today())S.rd=d.rd;
-  if(isDate(d.wd||'')&&d.wd<=today())$('w-date').value=d.wd;
-  updWForm(true);
-  if(typeof d.wv==='string'&&d.wv)$('w-val').value=d.wv;
   route();renderAll();renderAutoBk();
   setSync('読み込み中');
   connect();
