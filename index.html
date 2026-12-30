@@ -371,6 +371,8 @@ dialog.sheet::backdrop{background:rgb(0 0 0/.4)}
       <label class="btn" data-pwa style="position:relative">ファイルから読み込む<input type="file" id="bk-file" accept="application/json,.json,.txt" style="position:absolute;inset:0;opacity:0;width:100%"></label>
     </div>
     <p class="err" id="bk-msg" aria-live="polite" style="text-align:left"></p>
+    <p class="sm" style="margin:14px 0 6px"><b style="color:var(--ink)">自動バックアップ</b><br>アプリが新しくなったときと毎日1回、このスマホの中に自動で控えを取っています（最新6件）。記録が消えたときは、ここから戻せます。今ある記録は書き換えず、空いているところだけを控えから埋めます（消した記録も戻ります）。</p>
+    <ul class="wlist" id="bk-auto"></ul>
   </details>
 </section>
 
@@ -561,26 +563,60 @@ const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-check"/></s
 const S={days:{},set:{},pend:{},mode:'wait',col:null,view:'home',rd:today(),range:30,synced:false};
 function emptyDay(d){return {d,w:null,m:{b:{c:[],t:''},l:{c:[],t:''},d:{c:[],t:''}},dr:[],drt:'',ex:false,u:0}}
 function norm(v,id){
+  // keeps any fields it doesn't know about, so data written by a newer version is not lost
   const x=emptyDay(id);
   if(!v||typeof v!=='object')return x;
+  Object.assign(x,clone(v));x.d=id;
   x.w=typeof v.w==='number'&&isFinite(v.w)?v.w:null;
-  for(const k of ['b','l','d']){const m=v.m&&v.m[k];if(m){x.m[k].c=Array.isArray(m.c)?m.c.filter(s=>typeof s==='string'):[];x.m[k].t=typeof m.t==='string'?m.t:''}}
+  x.m=Object.assign({},v.m&&typeof v.m==='object'?clone(v.m):{});
+  for(const k of ['b','l','d']){const m=x.m[k]&&typeof x.m[k]==='object'?x.m[k]:{};x.m[k]=Object.assign({},m,{c:Array.isArray(m.c)?m.c.filter(s=>typeof s==='string'):[],t:typeof m.t==='string'?m.t:''})}
   x.dr=Array.isArray(v.dr)?v.dr.filter(s=>typeof s==='string'):[];
   x.drt=typeof v.drt==='string'?v.drt:'';
   x.ex=v.ex===true;x.u=typeof v.u==='number'?v.u:0;
   return x;
 }
 function normSet(v){v=v&&typeof v==='object'?v:{};const n=(a,b)=>typeof a==='number'&&isFinite(a)?a:b;
-  return {start:n(v.start,69),goal:n(v.goal,60),sd:isDate(v.sd||'')?v.sd:null,gd:isDate(v.gd||'')?v.gd:null,u:n(v.u,0)}}
+  return Object.assign(clone(v),{start:n(v.start,69),goal:n(v.goal,60),sd:isDate(v.sd||'')?v.sd:null,gd:isDate(v.gd||'')?v.gd:null,u:n(v.u,0)})}
 const hasMeal=(x,k)=>x.m[k].c.length>0||x.m[k].t.trim()!=='';
 const hasNonWeight=x=>x.ex||x.dr.length>0||x.drt.trim()!==''||MEALS.some(m=>hasMeal(x,m.k));
 const isEmpty=x=>x.w==null&&!hasNonWeight(x);
 const getDay=d=>S.days[d]?clone(S.days[d]):emptyDay(d);
 
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');
+/* ---------- local storage and automatic backups ----------
+   Rules for future changes (see DEVELOPMENT.md):
+   - never rename KEY; change the data format only through migrate()
+   - every app update first keeps a copy of the stored data (BK_PREFIX), plus one copy a day */
+const APP_VER='2026.12.31-2',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BK_PREFIX))ks.push(k)}}catch(e){}return ks.sort()}
+function autoBackup(raw,why){
+  if(!raw||raw==='{}')return;
+  const ks=bkKeys();if(ks.length&&lsGet(ks[ks.length-1])===raw)return;
+  lsSet(BK_PREFIX+new Date().toISOString()+'|'+why,raw);
+  const all=bkKeys();while(all.length>BK_MAX){try{localStorage.removeItem(all.shift())}catch(e){}}
+}
+function migrate(o){
+  // one step per data version; each step must keep every record
+  if(!o.dv)o.dv=1;
+  return o;
+}
+let loadOk=true;
+function loadLocal(){
+  const raw=lsGet(KEY);let o={};
+  if(raw){try{o=JSON.parse(raw)||{}}catch(e){autoBackup(raw,'unreadable');loadOk=false;S.set=normSet();return}}
+  if(raw&&(o.appv!==APP_VER||lsGet(KEY+':bkday')!==today())){autoBackup(raw,o.appv!==APP_VER?'update':'daily');lsSet(KEY+':bkday',today())}
+  o=migrate(o);
   for(const k in (o.days||{}))if(isDate(k))S.days[k]=norm(o.days[k],k);
-  S.set=normSet(o.set);S.pend=o.pend&&typeof o.pend==='object'?o.pend:{};}catch(e){S.set=normSet()}}
-function saveLocal(){S.pend={};try{localStorage.setItem(KEY,JSON.stringify({days:S.days,set:S.set,pend:{}}))}catch(e){}}
+  S.set=normSet(o.set);S.pend={};
+}
+function saveLocal(){
+  S.pend={};
+  if(!loadOk)return; // the stored data could not be read: keep it untouched rather than overwrite it
+  const prev=lsGet(KEY);
+  if(prev){try{const n=Object.keys(JSON.parse(prev).days||{}).length,m=Object.keys(S.days).length;if(n>=4&&m<n/2)autoBackup(prev,'shrink')}catch(e){}}
+  lsSet(KEY,JSON.stringify({dv:DATA_VER,appv:APP_VER,days:S.days,set:S.set,pend:{}}));
+}
 
 function putDay(x){
   x.u=Date.now();
@@ -912,22 +948,49 @@ $('bk-copy').addEventListener('click',()=>{const t=exportText();
   const ok=()=>{$('bk-msg').textContent='コピーしました（'+Object.keys(S.days).length+'日分）';markBk()};
   const fb=()=>{$('bk-in').value=t;$('bk-in').select();$('bk-msg').textContent='自動でコピーできませんでした。下の欄の内容を長押しでコピーしてください'};
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
+function fillMissing(cur,v){
+  // brings back only what is empty now; never overwrites what is there
+  let ch=false;const x=clone(cur);
+  if(x.w==null&&v.w!=null){x.w=v.w;ch=true}
+  for(const m of MEALS)if(!hasMeal(x,m.k)&&hasMeal(v,m.k)){x.m[m.k]=clone(v.m[m.k]);ch=true}
+  if(!x.dr.length&&v.dr.length){x.dr=v.dr.slice();ch=true}
+  if(!x.drt.trim()&&v.drt.trim()){x.drt=v.drt;ch=true}
+  if(!x.ex&&v.ex){x.ex=true;ch=true}
+  if(ch)x.u=Date.now();
+  return ch?x:null;
+}
+function mergeData(o,restore){
+  let n=0;
+  for(const k in (o.days||{})){if(!isDate(k))continue;const v=norm(o.days[k],k);const cur=S.days[k];
+    if(!cur||(!restore&&v.u>cur.u)){if(isEmpty(v))continue;S.days[k]=v;S.pend[k]=v;n++}
+    else if(restore){const x=fillMissing(cur,v);if(x){S.days[k]=x;S.pend[k]=x;n++}}}
+  if(o.set){const st=normSet(o.set);if(st.u>(S.set.u||0)){S.set=st;S.pend.settings=st}}
+  saveLocal();flushAll();S.formFor=null;renderAll(true);renderAutoBk();
+  return n;
+}
 function importText(t){
   let o;try{o=JSON.parse(t)}catch(e){$('bk-msg').textContent='読み込めませんでした。コピーした内容をそのまま貼り付けてください';return}
   if(!o||o.app!=='kenko-kiroku'||typeof o.days!=='object'){$('bk-msg').textContent='健康記録の書き出しデータではないようです';return}
-  let n=0;
-  for(const k in o.days){if(!isDate(k))continue;const v=norm(o.days[k],k);const cur=S.days[k];
-    if(!cur||v.u>cur.u){if(isEmpty(v))continue;S.days[k]=v;S.pend[k]=v;n++}}
-  if(o.set){const st=normSet(o.set);if(st.u>(S.set.u||0)){S.set=st;S.pend.settings=st}}
-  saveLocal();flushAll();S.formFor=null;renderAll(true);
-  $('bk-msg').textContent=n+'日分の記録を読み込みました';$('bk-in').value='';
+  $('bk-msg').textContent=mergeData(migrate(o))+'日分の記録を読み込みました';$('bk-in').value='';
 }
+const WHY={update:'アプリ更新の前',daily:'毎日の控え',shrink:'記録が大きく減る前',unreadable:'読めなかったデータ'};
+function renderAutoBk(){
+  const el=$('bk-auto');if(!el)return;
+  const ks=bkKeys().reverse();
+  el.innerHTML=ks.length?ks.map(k=>{let n=0;try{n=Object.keys(JSON.parse(lsGet(k)).days||{}).length}catch(e){}const [ts,why]=k.slice(BK_PREFIX.length).split('|');const d=new Date(ts);
+    const lab=isNaN(d)?'':(d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+    return '<li><span class="d">'+esc(lab)+'<br><span class="lab">'+esc(WHY[why]||'')+' ・ '+n+'日分</span></span><button class="btn" type="button" data-bk="'+esc(k)+'">戻す</button></li>'}).join('')
+    :'<li class="empty">まだ控えはありません</li>';
+}
+$('bk-auto').addEventListener('click',e=>{const b=e.target.closest('button[data-bk]');if(!b)return;
+  let o;try{o=JSON.parse(lsGet(b.dataset.bk))}catch(err){$('bk-msg').textContent='この控えは読めませんでした';return}
+  const n=mergeData(migrate(o||{}),true);$('bk-msg').textContent=n?n+'日分の記録を戻しました':'戻す記録はありませんでした（今の記録に足りないところはありません）';});
 $('bk-load').addEventListener('click',()=>importText($('bk-in').value.trim()));
 if(IS_PWA){
   $('bk-dl').addEventListener('click',()=>{const b=new Blob([exportText()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kenko-kiroku-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);markBk();$('bk-msg').textContent='ファイルに保存しました'});
   $('bk-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(importText);e.target.value=''});
 }else for(const el of document.querySelectorAll('[data-pwa]'))el.hidden=true;
-bkNote();
+bkNote();renderAutoBk();
 
 /* ---------- resize, day change ---------- */
 const ro=new ResizeObserver(()=>{if(S.view==='home')renderHome();if(S.view==='weight'&&chartOpt)chartMap=drawChart($('w-chart'),chartOpt)});
@@ -945,7 +1008,7 @@ function start(d){
   if(isDate(d.wd||'')&&d.wd<=today())$('w-date').value=d.wd;
   updWForm(true);
   if(typeof d.wv==='string'&&d.wv)$('w-val').value=d.wv;
-  route();renderAll();
+  route();renderAll();renderAutoBk();
   setSync('読み込み中');
   connect();
 }
