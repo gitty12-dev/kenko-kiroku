@@ -1,0 +1,18 @@
+{
+  "name": "健康記録",
+  "short_name": "健康記録",
+  "description": "体重・食事・運動を記録する個人用アプリ",
+  "lang": "ja",
+  "start_url": "./#home",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f7",
+  "theme_color": "#1d5b85",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
