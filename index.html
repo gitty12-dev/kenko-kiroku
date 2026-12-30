@@ -278,6 +278,48 @@ details.fold>summary{font-size:15px}
 .advice .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .advice .facts div{background:var(--sf);border-radius:12px;padding:10px}
 .advice .facts b{display:block;font-size:17px}
+/* v4: guide */
+.gd ul.short{margin:0;padding-left:1.1em}
+.gd ul.short li{margin:4px 0}
+.kpi span.lab{display:block}
+#g-meal{margin-top:12px}
+.mg h4{margin:14px 0 6px}
+.mg .rec{display:grid;gap:6px}
+.mg .rec div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--sf);border-radius:12px;padding:10px 12px}
+.mg .rec b{font-weight:600;font-size:15px}
+.mg .rec span{flex:none;font-size:13px;color:var(--ok);font-weight:700}
+.mg .base{display:flex;flex-wrap:wrap;gap:6px}
+.mg .base span{font-size:13px;background:var(--sf);border-radius:999px;padding:4px 10px;color:var(--mu)}
+.pbars{display:grid;gap:8px}
+.pbar{display:grid;grid-template-columns:44px minmax(0,1fr) 46px;gap:8px;align-items:center;font-size:14px}
+.pbar .tr{height:10px;border-radius:5px;background:var(--sf2);overflow:hidden}
+.pbar .tr i{display:block;height:100%;background:var(--ok);border-radius:5px}
+.pbar small{grid-column:2/4;font-size:12px;color:var(--mu);margin-top:-4px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pgrid div{display:flex;justify-content:space-between;gap:6px;background:var(--sf);border-radius:10px;padding:8px 10px;font-size:13px}
+.pgrid b{color:var(--ok);white-space:nowrap}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--sf);font-size:14px;font-weight:600;color:var(--ink)}
+.fchips button[aria-pressed=true]{background:var(--pr);color:var(--on-pr)}
+.fcard{margin-top:12px;background:var(--sf);border-radius:14px;padding:14px}
+.fcard h4{margin:0 0 8px!important}
+.fcard ol{margin:0 0 10px;padding-left:1.3em}
+.fcard li{margin:3px 0}
+.keep{display:grid;gap:6px;margin-bottom:10px}
+.keep div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:10px;padding:8px 12px;font-size:14px}
+.keep b{white-space:nowrap}
+.wkplan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wkplan div{background:var(--sf);border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;line-height:1.35}
+.wkplan b{display:block;font-size:12px;color:var(--mu)}
+.wkplan .s{background:var(--prs)}
+.wkplan .c{background:var(--okb)}
+.flow{display:flex;align-items:stretch;gap:4px}
+.flow div{flex:1;background:var(--sf);border-radius:12px;padding:10px;text-align:center}
+.flow div:last-child{background:var(--okb)}
+.flow b{display:block;font-size:14px}
+.flow span{font-size:12px;color:var(--mu)}
+.flow .ar{flex:none;align-self:center;color:var(--mu);font-size:20px}
+.opts.one .opt .bx{border-radius:50%}
 </style>
 </head>
 <body>
@@ -407,105 +449,83 @@ details.fold>summary{font-size:15px}
 
 <!-- GUIDE -->
 <section id="v-guide" class="view gd" hidden aria-label="ガイド">
-  <div class="top"><div><span class="ov">食事・作り置き・お酒</span><h1>ガイド</h1></div></div>
+  <div class="top"><div><span class="ov">方針・食事・運動・作り置き</span><h1>ガイド</h1></div></div>
 
   <div class="card advice">
     <div class="mh"><h3>今の状況とこれから</h3><span class="lab" id="adv-date"></span></div>
     <div id="adv-body"></div>
-    <div class="copyrow"><button class="btn" id="adv-copy" type="button">Claudeに相談する内容をコピー</button><span class="sm" id="adv-msg" aria-live="polite"></span></div>
-    <p class="sm" style="margin:8px 0 0">記録から毎回計算し直しています。コピーした内容をClaudeに貼り付けると、もっと詳しく相談できます。</p>
+    <label class="lab" for="adv-q" style="display:block;margin-top:12px">Claudeに聞きたいこと</label>
+    <textarea class="free" id="adv-q" rows="2" placeholder="例：今週は外食が多いけど、どう調整したらいい？"></textarea>
+    <div class="copyrow"><button class="btn pri" id="adv-copy" type="button">記録と質問をコピー</button><span class="sm" id="adv-msg" aria-live="polite"></span></div>
+    <p class="sm" style="margin:8px 0 0">上の内容は、アプリを開くたびに最新の記録で計算し直しています。質問はコピーして、Claude Duetの「健康管理」に貼り付けると、今の記録をふまえて答えます。</p>
   </div>
 
   <details class="card" open>
     <summary>方針</summary>
     <div class="kpi">
-      <div><span class="lab">目標</span><b class="num">−9kg</b></div>
-      <div><span class="lab">期間</span><b class="num">約26週</b></div>
+      <div><span class="lab">目標</span><b class="num">69→60kg</b></div>
+      <div><span class="lab">期間</span><b class="num">約半年</b></div>
       <div><span class="lab">ペース</span><b class="num">週0.35kg</b></div>
     </div>
-    <p>週0.35kgは体重の約0.5%にあたります。急がずにこのペースを続け、筋肉を残しながら落とします。体重グラフの点線が、このペースの目安です。</p>
-    <ul>
-      <li>食事は基本的に家で作る。デリバリーや外食は週1回程度のご褒美にする</li>
-      <li>夜は低糖質（ご飯・麺は昼までに）</li>
-      <li>お酒は炭酸水、さらに温かいお茶・紅茶へ置き換える</li>
-      <li>タンパク質は1日110〜130gを目安に、3食に分けてとる</li>
-      <li>体重は毎日同じ条件（朝、トイレの後）で量り、日々の上下ではなく週平均で判断する</li>
+    <ul class="short">
+      <li>筋肉を残しながら、ゆっくり落とす</li>
+      <li>基本は家で作る。デリバリーは週1回</li>
+      <li>夜は低糖質、タンパク質は1日110〜130g</li>
+      <li>運動はRFAで筋トレ、エアロバイクとウォーキングで有酸素</li>
     </ul>
   </details>
 
   <details class="card">
-    <summary>食事パターン</summary>
-    <div class="pat">
-      <div><b>朝食</b><ul><li>ヨーグルト＋バナナ</li><li>スープ春雨＋ゆで卵</li><li>ゆで卵2個＋納豆</li><li>抜き</li></ul></div>
-      <div><b>昼食（主食はここでとる）</b><ul><li>ご飯＋作り置き肉＋サラダ＋味噌汁</li><li>ご飯＋焼き魚＋納豆</li><li>そば・うどん＋ゆで卵＋サラダチキン</li><li>カレー・油そば・デリバリー（週1のご褒美）</li></ul></div>
-      <div><b>夕食（低糖質）</b><ul><li>大盛りサラダ＋作り置き肉＋納豆1〜2パック</li><li>冷奴・枝豆・きゅうり＋焼き魚か鶏肉</li><li>具だくさん味噌汁＋ゆで卵</li><li>具だくさん味噌汁＋サバ缶＋サラダ</li></ul></div>
+    <summary>食事パターンとおすすめ</summary>
+    <div class="seg" id="g-meal-tab" role="group" aria-label="食事を選ぶ">
+      <button type="button" data-mt="b" aria-pressed="true">朝食</button>
+      <button type="button" data-mt="l" aria-pressed="false">昼食</button>
+      <button type="button" data-mt="d" aria-pressed="false">夕食</button>
     </div>
-    <p class="sm" style="margin-top:10px">朝を抜く日は、昼と夜でタンパク質が不足しやすくなります。納豆やゆで卵を1つ足すと目安に近づきます。</p>
+    <div id="g-meal"></div>
   </details>
 
   <details class="card">
     <summary>タンパク質の目安</summary>
-    <p>1日110〜130gは、体重69kgで<b>1kgあたり約1.6〜1.9g</b>です。国際スポーツ栄養学会は、運動する人に1日1kgあたり1.4〜2.0gを勧めており、この範囲に入っています。1回20〜40gを、3〜4時間おきに分けてとるのがよいとされています。</p>
-    <table class="ptable">
-      <thead><tr><th>食品（1回分の目安）</th><th>タンパク質</th></tr></thead>
-      <tbody>
-        <tr><td>鶏むね肉（皮なし）100g</td><td>約23g</td></tr>
-        <tr><td>サバ水煮缶 1缶（固形150g）</td><td>約30g</td></tr>
-        <tr><td>サラダチキン 1個</td><td>約20〜25g</td></tr>
-        <tr><td>鮭 1切れ（80g）</td><td>約18g</td></tr>
-        <tr><td>木綿豆腐 150g（冷奴）</td><td>約10g</td></tr>
-        <tr><td>納豆 1パック（45g）</td><td>約7g</td></tr>
-        <tr><td>ゆで卵 1個</td><td>約6g</td></tr>
-        <tr><td>ヨーグルト（無糖）100g</td><td>約4g</td></tr>
-      </tbody>
-    </table>
-    <p class="sm" style="margin-top:10px">数値は日本食品標準成分表をもとにした概算です。サラダチキンは商品の表示を見てください。腎臓の病気がある人や、医師から食事の制限を受けている人は、先に医師に相談してください。</p>
+    <p>1日<b>110〜130g</b>（体重69kgで1kgあたり約1.6〜1.9g）を、3食と間食に分けてとります。1回20〜40gが目安です。</p>
+    <h4>1日の組み立て例（約121g）</h4>
+    <div class="pbars" id="g-pbars"></div>
+    <h4>主な食品のタンパク質</h4>
+    <div class="pgrid" id="g-pgrid"></div>
+    <p class="sm" style="margin-top:10px">数値は日本食品標準成分表をもとにした概算です。腎臓の病気がある人や、医師から食事の制限を受けている人は、先に医師に相談してください。</p>
   </details>
 
   <details class="card">
-    <summary>作り置き・保存</summary>
-    <h4>下味冷凍</h4>
-    <ul>
-      <li>味の組み合わせ：塩麹／味噌＋みりん／醤油＋生姜＋にんにく／カレー粉＋ヨーグルト</li>
-      <li>保存袋に肉と調味料を入れ、もみこんで空気を抜き、平らにして冷凍する</li>
-      <li>冷凍した肉はおよそ1か月が目安（ひき肉は2〜3週間）。おいしく食べるなら2〜3週間で使い切る</li>
-      <li>解凍は冷蔵庫で（5〜6時間かかるので前日の夜か朝に移す）。常温で解凍しない。解凍したら再冷凍しない</li>
+    <summary>作り置き・保存（食材ごと）</summary>
+    <p class="sm" style="margin:0 0 10px">食材を選ぶと、作り方と保存の目安が出ます。日数は目安なので、においや見た目がおかしいときは食べないでください。</p>
+    <div class="fchips" id="g-food-chips" role="group" aria-label="食材を選ぶ"></div>
+    <div class="fcard" id="g-food"></div>
+  </details>
+
+  <details class="card">
+    <summary>運動の目安</summary>
+    <div class="kpi">
+      <div><span class="lab">有酸素</span><b class="num">週150分</b><span class="lab">バイク・歩く</span></div>
+      <div><span class="lab">筋トレ</span><b class="num">週2日以上</b><span class="lab">RFA</span></div>
+      <div><span class="lab">1回</span><b class="num">10分〜</b><span class="lab">細切れでもOK</span></div>
+    </div>
+    <h4>1週間の組み合わせ例</h4>
+    <div class="wkplan" id="g-wkplan"></div>
+    <ul class="short" style="margin-top:10px">
+      <li>RFAは筋肉を残すための柱。間を1日あけて週2〜3回</li>
+      <li>エアロバイクは雨の日や夜でもできる有酸素。30分を目安に</li>
+      <li>ウォーキングは通勤や買い物で歩く分も数えてよい</li>
     </ul>
-    <h4>サラダ野菜</h4>
-    <ul>
-      <li>洗って水気をよく切り、2〜2.5Lの容器にキッチンペーパーを敷いて保存する。3〜5日もつ</li>
-      <li>ペーパーが湿ったら取り替えると長持ちする</li>
-    </ul>
-    <h4>ゆで卵</h4>
-    <ul>
-      <li>殻付きの固ゆでで冷蔵2〜3日が目安。週2回・6個ずつ作り、作ってから3日以内に食べ切る</li>
-      <li>殻をむいたもの、ひびが入ったもの、半熟のものは、その日のうちに食べる</li>
-    </ul>
-    <p class="sm">調べた結果、当初の「3〜4日」より短くしています。</p>
-    <h4>具だくさん味噌汁</h4>
-    <ul>
-      <li>鍋で2〜3日分作るときは、<b>味噌を入れる前</b>の具を煮た状態で冷蔵する（2〜3日が目安）</li>
-      <li>食べる分だけ小鍋に取り、しっかり温めてから味噌を溶く。味噌を入れた後は冷蔵でも1日以内に食べる</li>
-      <li>常温に置きっぱなしにしない。酸っぱいにおいや白い膜があれば食べない</li>
-    </ul>
-    <p class="sm">調べた結果、「味噌を溶いてから2〜3日」ではなく「味噌を入れる前で2〜3日」としています。</p>
-    <h4>魚</h4>
-    <ul>
-      <li>サバ缶・イワシ缶・ツナ缶や、骨なしの切り身で代用できる</li>
-      <li>ツナ缶は水煮（ノンオイル）を選ぶと脂質を抑えられる。缶詰は塩分が多めなので、汁は控えめにする</li>
-    </ul>
+    <p class="sm">目安はWHO（世界保健機関）の成人向けの推奨です。</p>
   </details>
 
   <details class="card">
     <summary>お酒の置き換え</summary>
-    <ul>
-      <li>夜に飲みたくなったら、まず冷たい炭酸水に替える（冷たい1杯の習慣はそのまま残す）</li>
-      <li>慣れてきたら、温かいお茶・紅茶に替える。体が温まり、寝る前に落ち着きやすい</li>
-      <li>飲んだ日は記録タブの「お酒」にチェックすると、週ごとの日数が分かる</li>
-    </ul>
+    <div class="flow"><div><b>お酒</b><span>今</span></div><span class="ar">›</span><div><b>炭酸水</b><span>冷たい1杯の習慣は残す</span></div><span class="ar">›</span><div><b>温かいお茶・紅茶</b><span>寝る前に落ち着く</span></div></div>
+    <p class="sm" style="margin:10px 0 0">飲んだ日は記録の「飲み物」で「お酒」を選ぶと、週ごとの日数が分かります。</p>
     <div class="warn">
       <p><b>急にやめたときの注意</b></p>
-      <p>毎日のように多く飲んでいた人が急にやめると、最後に飲んでからおよそ6時間以内に、手の震え・発汗・強い不安・不眠などの離脱症状が出ることがあります。まれに2〜3日後にけいれんや意識の混乱など重い症状に進むことがあります。</p>
+      <p>毎日のように多く飲んでいた人が急にやめると、最後に飲んでからおよそ6時間以内に、手の震え・発汗・強い不安・不眠などが出ることがあります。まれに2〜3日後にけいれんや意識の混乱など重い症状に進むことがあります。</p>
       <p style="margin:0">手の震え・強い不安・不眠が出たら、我慢して続けず、医療機関（内科、精神科、アルコール専門外来）に相談してください。相談先が分からないときは、保健所や精神保健福祉センターでも相談できます。</p>
     </div>
   </details>
@@ -521,12 +541,14 @@ details.fold>summary{font-size:15px}
     <summary>出典</summary>
     <ul class="src">
       <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/">International Society of Sports Nutrition Position Stand: protein and exercise（2017）</a></li>
+      <li><a href="https://www.emro.who.int/health-education/physical-activity/recommended-levels-of-physical-activity-for-health.html">WHO「Recommended levels of physical activity for health」</a></li>
       <li><a href="https://www.msdmanuals.com/ja-jp/professional/24-その他のトピック/違法薬物および中毒性薬物/アルコール中毒および離脱">MSDマニュアル プロフェッショナル版「アルコール中毒および離脱」</a></li>
       <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000176279.html">厚生労働省「アルコール健康障害対策」（相談先の案内）</a></li>
       <li><a href="https://www.mhlw.go.jp/stf/newpage_38541.html">厚生労働省「健康に配慮した飲酒に関するガイドライン」</a></li>
       <li><a href="https://www.zwilling.com/jp/magazine/cook-and-create/howtokeep_boiled-egg.html">ツヴィリング「ゆで卵の保存方法」</a></li>
       <li><a href="https://hugkum.sho.jp/227319">HugKum「味噌汁の保存方法」</a></li>
       <li><a href="https://delishkitchen.tv/articles/1878">DELISH KITCHEN「肉の冷凍保存方法と期間」</a></li>
+      <li><a href="https://www.city.matsuyama.ehime.jp/kurashi/gomi/kanren/kateisyokurosu.files/hozon.pdf">松山市「野菜の保存方法」</a></li>
     </ul>
     <p class="sm" style="margin:0">このガイドは一般的な情報です。持病がある人や薬を飲んでいる人は、医師に相談のうえで進めてください。</p>
   </details>
@@ -577,12 +599,14 @@ details.fold>summary{font-size:15px}
 const IS_PWA=true;
 const KEY='kenko-kiroku-v1',SHOPKEY='kenko-kiroku-shop';
 const MEALS=[
-  {k:'b',n:'朝食',o:['ヨーグルト＋バナナ','スープ春雨＋ゆで卵','ゆで卵2個＋納豆','抜き']},
+  {k:'b',n:'朝食',single:true,o:['ヨーグルト＋バナナ','スープ春雨＋ゆで卵','ゆで卵2個＋納豆','抜き']},
   {k:'l',n:'昼食',o:['ご飯＋作り置き肉＋サラダ＋味噌汁','ご飯＋焼き魚＋納豆','そば・うどん＋ゆで卵＋サラダチキン','カレー・油そば・デリバリー（週1のご褒美）']},
-  {k:'d',n:'夕食',o:['大盛りサラダ＋作り置き肉＋納豆1〜2パック','冷奴・枝豆・きゅうり＋焼き魚か鶏肉','具だくさん味噌汁＋ゆで卵','具だくさん味噌汁＋サバ缶＋サラダ']}
+  {k:'d',n:'夕食',single:true,o:['大盛りサラダ＋作り置き肉＋納豆1〜2パック','冷奴・枝豆・きゅうり＋焼き魚か鶏肉','具だくさん味噌汁＋ゆで卵','具だくさん味噌汁＋サバ缶＋サラダ']}
 ];
 const REWARD=MEALS[1].o[3];
 const DRINKS=['炭酸水','温かいお茶・紅茶','お酒'];
+const EXERCISES=['エアロバイク','RFA','ウォーキング','その他'];
+const STRENGTH=['RFA'],CARDIO=['エアロバイク','ウォーキング'];
 const SHOP=[
   {h:'常備（毎回確認）',i:[['肉（鶏むね・鶏もも・豚こま）',1],['卵 12個',1],['サニーレタス',1],['納豆',1],['ヨーグルト（無糖）',1],['サバ缶',1]]},
   {h:'夕食・作り置き用',i:[['豆腐'],['枝豆（冷凍）'],['きゅうり'],['魚の切り身（骨なし）'],['イワシ缶・ツナ缶（水煮）'],['味噌汁の具（きのこ・ねぎ・わかめ・大根など）']]},
@@ -609,7 +633,7 @@ const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-check"/></s
 
 /* ---------- state ---------- */
 const S={days:{},set:{},pend:{},mode:'wait',col:null,view:'home',rd:today(),range:30,gran:'d',synced:false};
-function emptyDay(d){return {d,w:null,m:{b:{c:[],t:''},l:{c:[],t:''},d:{c:[],t:''}},dr:[],drt:'',ex:false,u:0}}
+function emptyDay(d){return {d,w:null,m:{b:{c:[],t:''},l:{c:[],t:''},d:{c:[],t:''}},dr:[],drt:'',ex:false,exk:[],ext:'',u:0}}
 function norm(v,id){
   // keeps any fields it doesn't know about, so data written by a newer version is not lost
   const x=emptyDay(id);
@@ -620,13 +644,14 @@ function norm(v,id){
   for(const k of ['b','l','d']){const m=x.m[k]&&typeof x.m[k]==='object'?x.m[k]:{};x.m[k]=Object.assign({},m,{c:Array.isArray(m.c)?m.c.filter(s=>typeof s==='string'):[],t:typeof m.t==='string'?m.t:''})}
   x.dr=Array.isArray(v.dr)?v.dr.filter(s=>typeof s==='string'):[];
   x.drt=typeof v.drt==='string'?v.drt:'';
-  x.ex=v.ex===true;x.u=typeof v.u==='number'?v.u:0;
+  x.exk=Array.isArray(v.exk)?v.exk.filter(s=>typeof s==='string'):[];x.ext=typeof v.ext==='string'?v.ext:'';
+  x.ex=v.ex===true||x.exk.length>0;x.u=typeof v.u==='number'?v.u:0;
   return x;
 }
 function normSet(v){v=v&&typeof v==='object'?v:{};const n=(a,b)=>typeof a==='number'&&isFinite(a)?a:b;
   return Object.assign(clone(v),{start:n(v.start,69),goal:n(v.goal,60),sd:isDate(v.sd||'')?v.sd:null,gd:isDate(v.gd||'')?v.gd:null,u:n(v.u,0)})}
 const hasMeal=(x,k)=>x.m[k].c.length>0||x.m[k].t.trim()!=='';
-const hasNonWeight=x=>x.ex||x.dr.length>0||x.drt.trim()!==''||MEALS.some(m=>hasMeal(x,m.k));
+const hasNonWeight=x=>x.ex||x.exk.length>0||x.ext.trim()!==''||x.dr.length>0||x.drt.trim()!==''||MEALS.some(m=>hasMeal(x,m.k));
 const isEmpty=x=>x.w==null&&!hasNonWeight(x);
 const getDay=d=>S.days[d]?clone(S.days[d]):emptyDay(d);
 
@@ -634,7 +659,7 @@ const getDay=d=>S.days[d]?clone(S.days[d]):emptyDay(d);
    Rules for future changes (see DEVELOPMENT.md):
    - never rename KEY; change the data format only through migrate()
    - every app update first keeps a copy of the stored data (BK_PREFIX), plus one copy a day */
-const APP_VER='2026.12.31-3',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
+const APP_VER='2026.12.31-4',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BK_PREFIX))ks.push(k)}}catch(e){}return ks.sort()}
@@ -765,7 +790,7 @@ function renderHome(){
   const tiles=[{k:'w',n:'体重',on:x.w!=null},...MEALS.map(m=>({k:m.k,n:m.n,on:hasMeal(x,m.k)})),{k:'ex',n:'運動',on:x.ex}];
   $('h-tiles').innerHTML=tiles.map(o=>{const lab=o.n+(o.on?' 記録済み':' 未記録');
     if(o.k==='w')return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="w" aria-label="'+lab+'"><span class="ck">'+CK+'</span>'+o.n+'</button>';
-    if(o.k==='ex')return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="ex" aria-pressed="'+o.on+'" aria-label="今日の運動"><span class="ck">'+CK+'</span>'+o.n+'</button>';
+    if(o.k==='ex')return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="ex" aria-label="今日の運動 '+(o.on?'記録済み':'未記録')+'"><span class="ck">'+CK+'</span>'+o.n+'</button>';
     return '<button class="tile'+(o.on?' on':'')+'" type="button" data-tile="'+o.k+'" aria-label="'+lab+'"><span class="ck">'+CK+'</span>'+o.n+'</button>'}).join('');
   $('h-count').textContent=tiles.filter(o=>o.on).length+' / 5';
   renderBanner();
@@ -786,6 +811,7 @@ function weekCount(d,fn){const wk=weekKey(d);return Object.values(S.days).filter
 const rewardCount=d=>weekCount(d,x=>x.m.l.c.includes(REWARD));
 const drinkCount=d=>weekCount(d,x=>x.dr.includes('お酒'));
 const exCount=d=>weekCount(d,x=>x.ex);
+const rfaCount=d=>weekCount(d,x=>x.exk.includes('RFA'));
 function renderWeek(){
   const t=today(),wk=weekKey(S.rd);
   $('r-dlabel').textContent=jp(S.rd);$('r-date').value=S.rd;$('r-date').max=t;
@@ -797,6 +823,7 @@ function renderWeek(){
 }
 const CHEV='<svg class="i chev" viewBox="0 0 24 24"><use href="#ic-r"/></svg>';
 function mealText(x,k){const m=x.m[k],a=m.c.slice();if(m.t.trim())a.push(m.t.trim());return a.join('、')}
+function exText(x){const a=x.exk.slice();if(x.ext.trim())a.push(x.ext.trim());return a.length?a.join('、'):x.ex?'やった':''}
 function drinkText(x){const a=x.dr.slice();if(x.drt.trim())a.push(x.drt.trim());return a.join('、')}
 function renderDay(){
   const x=getDay(S.rd);
@@ -804,10 +831,10 @@ function renderDay(){
   let h=row('w','体重',x.w!=null,x.w!=null?f1(x.w)+' kg':'未記録');
   for(const m of MEALS)h+=row(m.k,m.n,hasMeal(x,m.k),hasMeal(x,m.k)?mealText(x,m.k):'未記録');
   h+=row('dr','飲み物',x.dr.length>0||!!x.drt.trim(),drinkText(x)||'未記録');
-  h+='<label class="drow sw'+(x.ex?' on':'')+'"><span class="dot"></span><span class="rk">運動</span><span class="rv">'+(x.ex?'やった':'まだ')+'</span><input type="checkbox" id="r-ex" role="switch"'+(x.ex?' checked':'')+'><span class="tr"></span></label>';
+  h+=row('ex','運動',x.ex,exText(x)||'未記録');
   $('r-day').innerHTML=h;
   const rw=rewardCount(S.rd),dc=drinkCount(S.rd),ec=exCount(S.rd);
-  $('r-wk').innerHTML='<div><span>今週のご褒美</span><b class="num'+(rw>1?' wa':'')+'">'+rw+'回</b></div><div><span>今週のお酒</span><b class="num">'+dc+'日</b></div><div><span>今週の運動</span><b class="num">'+ec+'日</b></div>';
+  $('r-wk').innerHTML='<div><span>今週のご褒美</span><b class="num'+(rw>1?' wa':'')+'">'+rw+'回</b></div><div><span>今週のお酒</span><b class="num">'+dc+'日</b></div><div><span>今週の運動</span><b class="num">'+ec+'日</b><span>うちRFA '+rfaCount(S.rd)+'回</span></div>';
 }
 function renderHist(){
   const list=Object.values(S.days).sort((a,b)=>a.d<b.d?1:-1).slice(0,30);
@@ -819,29 +846,35 @@ function renderRecord(){renderWeek();renderDay();renderHist()}
 
 /* ---------- meal and drink sheet ---------- */
 const mdlg=$('mdlg');
+function sheetInfo(k){
+  if(k==='dr')return {title:'飲み物',opts:DRINKS,single:false};
+  if(k==='ex')return {title:'運動',opts:EXERCISES,single:false};
+  const m=MEALS.find(q=>q.k===k);return {title:m.n,opts:m.o,single:!!m.single};
+}
 function openMeal(k,d){
-  d=d||S.rd;const x=getDay(d);S.sheet={k,d};
-  const isDr=k==='dr',m=MEALS.find(q=>q.k===k);
-  $('m-title').textContent=isDr?'飲み物':m.n;$('m-date').textContent=jp(d);
-  const opts=isDr?DRINKS:m.o,sel=isDr?x.dr:x.m[k].c;
-  $('m-opts').innerHTML=opts.map(o=>'<label class="opt"><input type="checkbox" value="'+esc(o)+'"'+(sel.includes(o)?' checked':'')+'><span class="bx">'+CK+'</span><span>'+esc(o)+'</span></label>').join('');
-  $('m-free').value=isDr?x.drt:x.m[k].t;
-  $('m-free').placeholder=isDr?'量や種類のメモ（例：ビール1缶）':'その他（自由に入力）';
-  $('m-hint').textContent=k==='l'?'今週のご褒美 '+rewardCount(d)+'回（目安は週1回）':isDr?'今週のお酒 '+drinkCount(d)+'日':'いくつでも選べます';
+  d=d||S.rd;const x=getDay(d),info=sheetInfo(k);S.sheet={k,d};
+  $('m-title').textContent=info.title;$('m-date').textContent=jp(d);
+  let sel=k==='dr'?x.dr:k==='ex'?x.exk:x.m[k].c;
+  if(k==='ex'&&x.ex&&!sel.length&&!x.ext.trim())sel=['その他'];
+  $('m-opts').className='opts'+(info.single?' one':'');
+  $('m-opts').innerHTML=info.opts.map(o=>'<label class="opt"><input type="checkbox" value="'+esc(o)+'"'+(sel.includes(o)?' checked':'')+'><span class="bx">'+CK+'</span><span>'+esc(o)+'</span></label>').join('');
+  $('m-free').value=k==='dr'?x.drt:k==='ex'?x.ext:x.m[k].t;
+  $('m-free').placeholder=k==='dr'?'量や種類のメモ（例：ビール1缶）':k==='ex'?'時間や内容のメモ（例：30分）':'その他（自由に入力）';
+  $('m-hint').textContent=k==='l'?'今週のご褒美 '+rewardCount(d)+'回（目安は週1回）':k==='dr'?'今週のお酒 '+drinkCount(d)+'日':k==='ex'?'今週の運動 '+exCount(d)+'日（うちRFA '+rfaCount(d)+'回）。目安はRFA週2回以上、有酸素は週150分':info.single?'1つ選びます（もう一度押すと外れます）':'いくつでも選べます';
   try{mdlg.showModal()}catch(e){mdlg.setAttribute('open','')}
 }
 $('m-opts').addEventListener('change',e=>{
-  // 「抜き」は他の候補と同時に選べない
-  const t=e.target;if(!t.checked)return;
-  const all=[...$('m-opts').querySelectorAll('input')];
-  if(t.value==='抜き')all.forEach(i=>{if(i!==t)i.checked=false});
+  // 1つだけ選ぶ食事は他を外す。「抜き」は他の候補と同時に選べない
+  const t=e.target;if(!t.checked||!S.sheet)return;
+  const all=[...$('m-opts').querySelectorAll('input')],single=sheetInfo(S.sheet.k).single;
+  if(single||t.value==='抜き')all.forEach(i=>{if(i!==t)i.checked=false});
   else all.forEach(i=>{if(i.value==='抜き')i.checked=false});
 });
 $('m-cancel').addEventListener('click',()=>mdlg.close());
 mdlg.addEventListener('click',e=>{if(e.target===mdlg)mdlg.close()});
 $('m-form').addEventListener('submit',e=>{e.preventDefault();if(!S.sheet)return;
   const {k,d}=S.sheet,x=getDay(d),prev=getDay(d),sel=[...$('m-opts').querySelectorAll('input:checked')].map(i=>i.value),txt=$('m-free').value;
-  if(k==='dr'){x.dr=sel;x.drt=txt}else{x.m[k].c=sel;x.m[k].t=txt}
+  if(k==='dr'){x.dr=sel;x.drt=txt}else if(k==='ex'){x.exk=sel;x.ext=txt;x.ex=sel.length>0||txt.trim()!==''}else{x.m[k].c=sel;x.m[k].t=txt}
   if(JSON.stringify(Object.assign({},x,{u:0}))!==JSON.stringify(Object.assign({},prev,{u:0}))){putDay(x);snack(jp(d)+'の'+$('m-title').textContent+'を保存しました',()=>putDay(prev))}
   mdlg.close();
 });
@@ -917,7 +950,7 @@ function analyze(){
   const rate=slopePerWeek(rec);
   const target=(s.start-s.goal)/Math.max(1,diffD(s.sd,s.gd))*7;
   const last7=Object.values(S.days).filter(x=>x.d>addD(t,-7)&&x.d<=t);
-  const st={ex:last7.filter(x=>x.ex).length,alc:last7.filter(x=>x.dr.includes('お酒')).length,rw:last7.filter(x=>x.m.l.c.includes(REWARD)).length,
+  const st={rfa:last7.filter(x=>x.exk.some(k=>STRENGTH.includes(k))).length,cardio:last7.filter(x=>x.exk.some(k=>CARDIO.includes(k))).length,ex:last7.filter(x=>x.ex).length,alc:last7.filter(x=>x.dr.includes('お酒')).length,rw:last7.filter(x=>x.m.l.c.includes(REWARD)).length,
     days:last7.filter(x=>MEALS.every(m=>hasMeal(x,m.k))).length,wdays:last7.filter(x=>x.w!=null).length};
   const dv=lw&&lw.d>=s.sd?lw.w-paceAt(lw.d,s):null;
   let eta=null;if(lw&&rate!=null&&rate<-0.05)eta=addD(lw.d,Math.round((lw.w-s.goal)/(-rate)*7));
@@ -934,14 +967,15 @@ function renderAdvice(){
   const slow=a.rate!=null&&a.rate>-a.target*0.7;
   if(a.st.rw>1)tips.push('この7日間のご褒美が'+a.st.rw+'回です。週1回に抑えると目標ペースに近づきます');
   if(a.st.alc>=2)tips.push('この7日間でお酒の日が'+a.st.alc+'日あります。夜の1杯を炭酸水に置き換えてみましょう');
-  if(a.st.ex<3)tips.push('この7日間で運動した日が'+a.st.ex+'日です。筋肉を保つため、週3日を目安にしましょう');
+  if(a.st.rfa<2)tips.push('この7日間のRFAが'+a.st.rfa+'回です。筋肉を残すため、週2回以上を目安にしましょう');
+  if(a.st.cardio<3)tips.push('エアロバイクかウォーキングの日が'+a.st.cardio+'日です。週3〜5日、合計150分を目安にしましょう');
   if(slow&&a.st.rw<=1&&a.st.alc<2)tips.push('夕食の主食を控える（夜は低糖質）を、今週は毎日続けてみましょう');
   if(a.st.wdays<4)tips.push('この7日間で体重を量った日が'+a.st.wdays+'日です。毎朝量ると傾向がはっきりします');
   let h='<p class="st">'+esc(status)+'</p><div class="facts">';
   h+='<div><span class="lab">直近2週間のペース</span><b class="num">'+(a.rate==null?'--':sg(a.rate)+'kg/週')+'</b><span class="lab">目標 −'+f1(a.target)+'kg/週</span></div>';
   h+='<div><span class="lab">目標ペースとの差</span><b class="num">'+(a.dv==null?'--':sg(a.dv)+'kg')+'</b><span class="lab">'+(a.dv==null?'':a.dv>0.15?'遅れ':a.dv<-0.15?'先行':'予定どおり')+'</span></div>';
   h+='<div><span class="lab">今のペースでの到達</span><b class="num">'+(a.eta?esc(md(a.eta)):'--')+'</b><span class="lab">目標日 '+esc(md(a.s.gd))+'</span></div>';
-  h+='<div><span class="lab">この7日間</span><b class="num">運動'+a.st.ex+'日</b><span class="lab">お酒'+a.st.alc+'日・ご褒美'+a.st.rw+'回</span></div></div>';
+  h+='<div><span class="lab">この7日間</span><b class="num">RFA'+a.st.rfa+'回・有酸素'+a.st.cardio+'日</b><span class="lab">お酒'+a.st.alc+'日・ご褒美'+a.st.rw+'回</span></div></div>';
   if(tips.length)h+='<ul>'+tips.slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   $('adv-body').innerHTML=h;
 }
@@ -953,8 +987,8 @@ function adviceText(){
     '直近2週間のペース: '+(a.rate==null?'不明':sg(a.rate)+'kg/週')+'（目標 −'+f1(a.target)+'kg/週）',
     '目標ペースとの差: '+(a.dv==null?'不明':sg(a.dv)+'kg'),
     '週平均: '+(wk.length?wk.map(p=>md(p.k)+'〜 '+f1(p.w)+'kg').join(' / '):'なし'),
-    'この7日間: 運動'+a.st.ex+'日、お酒'+a.st.alc+'日、ご褒美'+a.st.rw+'回、3食とも記録'+a.st.days+'日',
-    'この状況で、来週どう過ごすとよいかアドバイスをください。'].join('\n');
+    'この7日間: 運動'+a.st.ex+'日（RFA'+a.st.rfa+'回、エアロバイク・ウォーキング'+a.st.cardio+'日）、お酒'+a.st.alc+'日、ご褒美'+a.st.rw+'回、3食とも記録'+a.st.days+'日',
+    '質問: '+(($('adv-q').value||'').trim()||'この状況で、来週どう過ごすとよいかアドバイスをください。')].join('\n');
 }
 
 function renderAll(){renderHome();renderRecord();renderWeight();renderAdvice()}
@@ -979,7 +1013,6 @@ window.addEventListener('hashchange',route);
 $('h-tiles').addEventListener('click',e=>{
   const t=e.target.closest('[data-tile]');if(!t)return;
   const k=t.dataset.tile;
-  if(k==='ex'){const x=getDay(today());x.ex=!x.ex;putDay(x);snack(x.ex?'今日の運動を記録しました':'今日の運動を取り消しました');return}
   if(k==='w'){openW();return}
   openMeal(k,today());
 });
@@ -1011,7 +1044,6 @@ $('r-today').addEventListener('click',()=>setRD(today()));
 $('r-date').addEventListener('change',e=>{if(isDate(e.target.value))setRD(e.target.value)});
 $('r-week').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b&&!b.disabled)setRD(b.dataset.d)});
 $('r-day').addEventListener('click',e=>{const b=e.target.closest('button[data-open]');if(!b)return;const k=b.dataset.open;if(k==='w')openW(S.rd);else openMeal(k,S.rd)});
-$('r-day').addEventListener('change',e=>{if(e.target.id!=='r-ex')return;const x=getDay(S.rd);x.ex=e.target.checked;putDay(x)});
 $('r-hist').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;setRD(b.dataset.d);$('main').scrollTop=0});
 $('r-clear').addEventListener('click',()=>{
   const prev=getDay(S.rd);
@@ -1046,6 +1078,52 @@ $('adv-copy').addEventListener('click',()=>{const t=adviceText();
   const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();$('adv-msg').textContent=r?'コピーしました。Claudeのチャットに貼り付けてください':'コピーできませんでした'};
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}});
 
+/* ---------- guide content ---------- */
+const MEAL_REC={
+  b:{tips:['時間がない日も、タンパク質だけは入れる','「抜き」の日は昼と夜でタンパク質を多めに'],
+     rec:[['ギリシャヨーグルト（無糖）＋バナナ','約10g'],['納豆ご飯（小盛り）＋ゆで卵','約17g'],['オートミール＋牛乳','約10g'],['プロテイン＋バナナ（忙しい日）','約20g']]},
+  l:{tips:['主食（ご飯・麺）は昼にとる','外食は定食を選び、ご飯は少なめに'],
+     rec:[['鶏むね150gの塩麹焼き＋ご飯＋サラダ','約40g'],['焼き鮭定食（ご飯・味噌汁）','約25g'],['そば＋サラダチキン＋温泉卵','約35g'],['コンビニ：おにぎり1個＋サラダチキン＋ゆで卵','約30g']]},
+  d:{tips:['夜は主食を控え、野菜とタンパク質でお腹を満たす','温かい汁物を先に食べると満足しやすい'],
+     rec:[['鶏むねと豆腐の鍋（白菜・きのこ）','約35g'],['豚しゃぶサラダ（豚こま100g）','約20g'],['刺身＋冷奴＋わかめの味噌汁','約30g'],['サバ缶とキャベツの蒸し煮','約30g']]}
+};
+const PDAY=[['朝','ゆで卵2個＋納豆1パック',19],['昼','ご飯＋鶏むね150g＋味噌汁',40],['夜','サバ缶1缶＋冷奴',40],['間食','サラダチキン1個',22]];
+const PFOOD=[['鶏むね（皮なし）100g','約23g'],['サバ水煮缶 1缶','約30g'],['サラダチキン 1個','約20〜25g'],['鮭 1切れ','約18g'],['豚こま 100g','約18g'],['木綿豆腐 150g','約10g'],['納豆 1パック','約7g'],['ゆで卵 1個','約6g'],['ギリシャヨーグルト 100g','約10g'],['ヨーグルト 100g','約4g']];
+const FOODS=[
+  {n:'鶏むね肉',how:['塩麹か味噌＋みりんで下味をつけ、保存袋で平らにして冷凍','または蒸し鶏にして、薄く切って保存'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月（おいしいのは2〜3週間）'],['加熱後（冷蔵）','2〜3日']],tip:'塩麹に漬けるとやわらかく仕上がる。中までしっかり火を通す'},
+  {n:'鶏もも肉',how:['醤油＋生姜＋にんにくで下味冷凍','解凍して焼くだけで1品になる'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月'],['加熱後（冷蔵）','2〜3日']],tip:'皮を外すと脂質を減らせる'},
+  {n:'豚こま',how:['味噌＋みりんで下味冷凍','しゃぶしゃぶ用は、ゆでてから冷蔵でもよい'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月'],['加熱後（冷蔵）','2〜3日']],tip:'夜の豚しゃぶサラダに使いやすい'},
+  {n:'ひき肉',how:['買った日にそぼろにするか、すぐ冷凍する'],keep:[['生（冷蔵）','当日〜翌日'],['冷凍','2〜3週間'],['そぼろ（冷蔵）','2〜3日']],tip:'傷みやすいので後回しにしない'},
+  {n:'魚の切り身',how:['買った日に塩をふるか味噌に漬けて冷凍'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','2〜3週間']],tip:'骨なしの切り身なら焼くだけ'},
+  {n:'卵（ゆで卵）',how:['週2回、6個ずつ固ゆでにする','殻はむかずに冷蔵'],keep:[['殻付き固ゆで（冷蔵）','2〜3日'],['殻なし・半熟','その日のうち']],tip:'ひびの入ったものから先に食べる'},
+  {n:'サニーレタス',how:['洗って水気をよく切る','2〜2.5Lの容器にキッチンペーパーを敷いて入れる'],keep:[['冷蔵','3〜5日']],tip:'ペーパーが湿ったら取り替える'},
+  {n:'ブロッコリー',how:['小房に分けて固めにゆでる（電子レンジでもよい）','水気をよく取ってから保存'],keep:[['固ゆで（冷蔵）','3〜4日'],['固ゆで（冷凍）','約1か月']],tip:'凍ったまま味噌汁やスープに入れられる'},
+  {n:'きのこ',how:['石づきを取ってほぐし、洗わずに保存袋で冷凍'],keep:[['冷凍','約1か月']],tip:'凍ったまま味噌汁や鍋に入れる。うまみが出やすい'},
+  {n:'豆腐',how:['開けたら水を張った容器に移して冷蔵'],keep:[['開封後（冷蔵）','毎日水を替えて2日以内']],tip:'冷奴や鍋に。木綿のほうがタンパク質が多い'},
+  {n:'納豆',how:['パックのまま冷蔵。食べきれないときは冷凍'],keep:[['冷蔵','賞味期限まで'],['冷凍','約1か月（前日に冷蔵庫へ移して解凍）']],tip:'夕食で1〜2パックとるとタンパク質の足しになる'},
+  {n:'サバ缶・ツナ缶',how:['未開封は常温で保存','開けたら別の容器に移して冷蔵'],keep:[['未開封','缶の賞味期限まで'],['開封後（冷蔵）','その日か翌日まで']],tip:'ツナは水煮を選ぶ。汁は塩分が多いので控えめに'},
+  {n:'具だくさん味噌汁',how:['鍋で2〜3日分の具を煮る。味噌はまだ入れない','食べる分だけ温めてから味噌を溶く'],keep:[['味噌を入れる前（冷蔵）','2〜3日'],['味噌を入れた後（冷蔵）','1日以内']],tip:'常温に置きっぱなしにしない'}
+];
+const WKPLAN=[['月','RFA','s'],['火','バイク30分','c'],['水','歩く','c'],['木','RFA','s'],['金','バイク30分','c'],['土','RFA','s'],['日','歩く・休み','c']];
+let mealTab='b',foodSel=0;
+function renderGuide(){
+  const r=MEAL_REC[mealTab],m=MEALS.find(q=>q.k===mealTab);
+  for(const b of $('g-meal-tab').children)b.setAttribute('aria-pressed',String(b.dataset.mt===mealTab));
+  $('g-meal').innerHTML='<div class="mg"><h4>おすすめ（タンパク質の目安）</h4><div class="rec">'+r.rec.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('')+'</div>'+
+    '<h4>いつもの候補</h4><div class="base">'+m.o.map(o=>'<span>'+esc(o)+'</span>').join('')+'</div>'+
+    '<h4>コツ</h4><ul class="short">'+r.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
+  const mx=Math.max(...PDAY.map(p=>p[2]));
+  $('g-pbars').innerHTML=PDAY.map(p=>'<div class="pbar"><b>'+p[0]+'</b><span class="tr"><i style="width:'+Math.round(p[2]/mx*100)+'%"></i></span><span class="num">約'+p[2]+'g</span><small>'+esc(p[1])+'</small></div>').join('');
+  $('g-pgrid').innerHTML=PFOOD.map(p=>'<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');
+  $('g-food-chips').innerHTML=FOODS.map((f,i)=>'<button type="button" data-f="'+i+'" aria-pressed="'+(i===foodSel)+'">'+esc(f.n)+'</button>').join('');
+  const f=FOODS[foodSel];
+  $('g-food').innerHTML='<h4>'+esc(f.n)+'</h4><div class="keep">'+f.keep.map(k=>'<div><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b></div>').join('')+'</div><ol>'+f.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol><p class="sm" style="margin:0">'+esc(f.tip)+'</p>';
+  $('g-wkplan').innerHTML=WKPLAN.map(d=>'<div class="'+d[2]+'"><b>'+d[0]+'</b>'+esc(d[1])+'</div>').join('');
+}
+$('g-meal-tab').addEventListener('click',e=>{const b=e.target.closest('[data-mt]');if(!b)return;mealTab=b.dataset.mt;renderGuide()});
+$('g-food-chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;foodSel=+b.dataset.f;renderGuide()});
+renderGuide();
+
 /* ---------- guide: shopping ---------- */
 let shopDone={};try{shopDone=JSON.parse(localStorage.getItem(SHOPKEY)||'{}')||{}}catch(e){}
 function renderShop(){$('shop-list').innerHTML=SHOP.map((g,gi)=>'<h4>'+g.h+'</h4><ul>'+g.i.map((i,ii)=>{const id=gi+'-'+ii;return '<li><label><input type="checkbox" data-sh="'+id+'"'+(shopDone[id]?' checked':'')+'><span>'+i[0]+(i[1]?'<span class="st">常備</span>':'')+'</span></label></li>'}).join('')+'</ul>').join('')}
@@ -1077,7 +1155,7 @@ function fillMissing(cur,v){
   for(const m of MEALS)if(!hasMeal(x,m.k)&&hasMeal(v,m.k)){x.m[m.k]=clone(v.m[m.k]);ch=true}
   if(!x.dr.length&&v.dr.length){x.dr=v.dr.slice();ch=true}
   if(!x.drt.trim()&&v.drt.trim()){x.drt=v.drt;ch=true}
-  if(!x.ex&&v.ex){x.ex=true;ch=true}
+  if(!x.ex&&v.ex){x.ex=true;x.exk=v.exk.slice();x.ext=v.ext;ch=true}
   if(ch)x.u=Date.now();
   return ch?x:null;
 }
