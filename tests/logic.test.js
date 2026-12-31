@@ -24,7 +24,7 @@ function boot(stored,extra){
   ctx.window=ctx;vm.createContext(ctx);
   const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
   let src=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'));
-  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
+  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,fsState,mealText,foods,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
   vm.runInContext(src,ctx);
   return {T:ctx.T,els,store,ctx};
 }
@@ -90,4 +90,18 @@ r2.T.openMeal('b',T.today());r2.T.openMeal('px',T.today());r2.T.openMeal('ex',T.
 assert.ok(r2.els['rv-body'].innerHTML.includes('rvp'));assert.ok(r2.els['me-list'].innerHTML.includes('mrow'));
 assert.ok(r2.els['r-hab'].innerHTML.includes('習慣の強さ'));assert.ok(r2.els['r-prep'].innerHTML.includes('ゆで卵'));
 assert.ok(r2.els['h-foot'].innerHTML.includes('今週'));assert.ok(r2.els['h-wsub'].textContent.includes('傾向'),r2.els['h-wsub'].textContent);
+
+// 15. meals are recorded per food with counts; old set records convert when opened
+{const W=boot({[KEY]:store.get(KEY)}),U=W.T,td=U.today();
+  U.openMeal('b',td);U.S.fs.f={'ゆで卵':2,'納豆':1};W.els['m-free'].value='';W.els['m-form'].fire('submit');
+  const sb=JSON.parse(W.store.get(KEY)).days[td].m.b;assert.deepEqual(sb.f,{'ゆで卵':2,'納豆':1});assert.deepEqual(sb.c,[]);
+  assert.ok(U.mealText(U.getDay(td),'b').includes('ゆで卵×2'));
+  const old=U.getDay(day(-1));const st=U.fsState('b',old);assert.deepEqual(st.f,{'ゆで卵':2,'納豆':1});assert.equal(st.legacy.length,0);
+  old.m.l.c=['昔の自作セット'];const st2=U.fsState('l',old);assert.deepEqual(st2.legacy,['昔の自作セット'],'unknown set names are kept');
+  assert.equal(U.protein(U.getDay(day(-1))),85,'old set records keep their protein');
+  U.openMeal('l',td);U.S.fs.f={'カレー・油そば・デリバリー':1};W.els['m-form'].fire('submit');assert.ok(U.isReward(U.getDay(td)),'reward food counts');
+  U.openMeal('d',td);U.S.fs.skip=true;W.els['m-form'].fire('submit');assert.deepEqual(JSON.parse(W.store.get(KEY)).days[td].m.d.c,['抜き']);
+  U.openMeal('px',td);U.S.fs.f={'プロテイン':2};W.els['m-form'].fire('submit');assert.deepEqual(JSON.parse(W.store.get(KEY)).days[td].pxf,{'プロテイン':2});
+  assert.ok(W.els['m-opts'].innerHTML.includes('fadd'));
+  U.openMenuEd('b');assert.ok(W.els['me-ex'].innerHTML.includes('xrow'));}
 console.log('ok: 傾向・続けた記録・ふりかえり・セット・作り置きの計算と保存');

@@ -395,6 +395,36 @@ details.fold>summary{font-size:15px}
 .qty button{width:40px;height:40px;border-radius:10px;border:0;background:var(--sf);font-size:18px;color:var(--ink)}
 .qty b{min-width:44px;text-align:center;font-size:15px}
 .hfoot[hidden]{display:none}
+.fpick{display:grid;gap:8px;max-height:52dvh;overflow-y:auto}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fi{position:relative}
+.fi[hidden]{display:none}
+.fadd{width:100%;min-height:58px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 40px 8px 12px;border:0;border-radius:12px;background:var(--sf);color:var(--ink);text-align:left}
+.fadd b{font-size:15px;font-weight:600;line-height:1.3}
+.fadd small{font-size:12px;color:var(--mu)}
+.fi.on .fadd{background:var(--prs)}
+.fadd .cnt{position:absolute;top:8px;right:8px;min-width:26px;height:26px;border-radius:13px;background:var(--pr);color:var(--on-pr);font-size:14px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.fsub{position:absolute;right:6px;bottom:6px;width:30px;height:26px;border:0;border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;line-height:1}
+.fskip{min-height:44px;border:0;border-radius:12px;background:var(--sf);font-weight:600;color:var(--mu)}
+.fskip.on{background:var(--wab);color:var(--wa)}
+.msum{margin:0 2px 8px;font-size:13px;color:var(--ink);line-height:1.5}
+.legacy{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.legacy .lab{width:100%}
+.legacy button{min-height:36px;border:0;border-radius:999px;background:var(--sf);padding:0 12px;font-size:13px;color:var(--ink)}
+.exs summary{font-size:13px;color:var(--mu);min-height:36px;display:flex;align-items:center;cursor:pointer}
+.exs ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.exs li button{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:40px;border:0;border-radius:10px;background:transparent;padding:0 8px;font-size:13px;color:var(--mu);text-align:left}
+.exs li button span{color:var(--pr);font-weight:700;white-space:nowrap}
+.exs .nx{display:block;padding:6px 8px;font-size:13px;color:var(--mu)}
+.xrow{display:flex;gap:6px;align-items:center}
+.xrow .xn{margin:0}
+.mr2 .mu{width:64px;min-height:40px;border:1px solid var(--ln);border-radius:10px;padding:0 8px;background:var(--card);color:var(--ink)}
+#me-exw[hidden]{display:none}
+.mar{display:grid;gap:6px}
+.mar div{background:var(--card);border-radius:10px;padding:8px 12px;display:grid;gap:2px}
+.mar b{font-size:14px}
+.mar span{font-size:13px}
+.mar small{font-size:12px;color:var(--mu)}
 .rv .cus[hidden],.fchips[hidden]{display:none}
 @media(max-height:700px){.hfoot button+button{display:none}.hfoot button{min-height:36px}}
 </style>
@@ -665,13 +695,14 @@ details.fold>summary{font-size:15px}
   <form class="in" id="m-form" novalidate>
     <h2 id="m-title"></h2>
     <p class="lab" id="m-date" style="text-align:center;margin:-4px 0 12px"></p>
+    <p class="msum" id="m-sum" hidden aria-live="polite"></p>
     <input class="free" id="m-filter" type="search" placeholder="候補をしぼりこむ" aria-label="候補をしぼりこむ" hidden style="margin:0 0 8px">
     <div class="opts" id="m-opts"></div>
     <div class="mins" id="m-minw" hidden><label for="m-min">時間</label><input id="m-min" type="number" inputmode="numeric" min="0" max="600" step="5" placeholder="0"><span>分</span><span class="q" id="m-minq"><button type="button" data-min="10">10</button><button type="button" data-min="30">30</button><button type="button" data-min="60">60</button></span></div>
     <input class="free" id="m-free" type="text" aria-label="自由入力">
-    <div class="why" id="m-why" hidden><span class="lab">セット以外を選んだ理由（あとで見返せます）</span><div class="seg" id="m-whyb" role="group" aria-label="選んだ理由"><button type="button" data-y="h" aria-pressed="false">健康を意識</button><button type="button" data-y="r" aria-pressed="false">ご褒美</button><button type="button" data-y="o" aria-pressed="false">その他</button></div></div>
+    <div class="why" id="m-why" hidden><span class="lab">一覧にないものを食べた理由（あとで見返せます）</span><div class="seg" id="m-whyb" role="group" aria-label="選んだ理由"><button type="button" data-y="h" aria-pressed="false">健康を意識</button><button type="button" data-y="r" aria-pressed="false">ご褒美</button><button type="button" data-y="o" aria-pressed="false">その他</button></div></div>
     <p class="lab" id="m-hint" style="margin:8px 2px 0"></p>
-    <button class="btn ghost" type="button" id="m-edit" style="margin-top:4px;padding:0 4px">セットを編集する</button>
+    <button class="btn ghost" type="button" id="m-edit" style="margin-top:4px;padding:0 4px">食品と組み合わせを編集する</button>
     <div class="sbtn"><button class="btn" type="button" id="m-cancel">閉じる</button><button class="btn pri" type="submit">保存する</button></div>
   </form>
 </dialog>
@@ -680,12 +711,13 @@ details.fold>summary{font-size:15px}
 <dialog class="sheet" id="medlg" aria-labelledby="me-t">
   <div class="grab"></div>
   <form class="in" id="me-form" novalidate>
-    <h2 id="me-t">セットの編集</h2>
+    <h2 id="me-t">食品と組み合わせ</h2>
     <div class="seg s4" id="me-tab" role="group" aria-label="食事を選ぶ"><button type="button" data-mk="b">朝食</button><button type="button" data-mk="l">昼食</button><button type="button" data-mk="d">夕食</button><button type="button" data-mk="px">間食</button></div>
-    <p class="sm" style="margin:10px 0">セットはこのスマホに保存され、書き出しにも含まれます。消したり名前を変えたりしても、これまでの記録はそのまま残ります。使わないセットは「隠す」にすると、選ぶ画面に出なくなります。</p>
+    <p class="sm" style="margin:10px 0">食品と組み合わせの例はこのスマホに保存され、書き出しにも含まれます。消したり名前を変えたりしても、これまでの記録はそのまま残ります。使わない食品は「隠す」にすると、選ぶ画面に出なくなります。</p>
     <div class="melist" id="me-list"></div>
-    <button class="btn full" type="button" id="me-add" style="margin-top:8px">＋ セットを追加</button>
-    <button class="btn ghost" type="button" id="me-reset" style="margin-top:4px;padding:0 4px">初期のセットに戻す</button>
+    <button class="btn full" type="button" id="me-add" style="margin-top:8px">＋ 食品を追加</button>
+    <div id="me-exw"><h4 class="fh">組み合わせの例</h4><p class="sm" style="margin:0 0 6px">記録の画面に、参考として小さく出ます。初めからある例は、押すと食品がまとめて入ります。</p><div class="melist" id="me-ex"></div><button class="btn full" type="button" id="me-xadd" style="margin-top:8px">＋ 例を追加</button></div>
+    <button class="btn ghost" type="button" id="me-reset" style="margin-top:4px;padding:0 4px">この食事を初期の内容に戻す</button>
     <div class="sbtn"><button class="btn" type="button" id="me-cancel">閉じる</button><button class="btn pri" type="submit">保存する</button></div>
   </form>
 </dialog>
@@ -732,6 +764,19 @@ const MEALS=[
 const EXTRAS=[['プロテイン 1杯',20],['サラダチキン 1個',22],['ギリシャヨーグルト',10],['豆腐 半丁',10],['納豆 1パック',7],['牛乳 200ml',7],['ゆで卵 1個',6]];
 const PROT_LO=110,PROT_HI=130,EX_GOAL=150,RFA_GOAL=2,WK_GOAL=5,TREND_A=0.1,HABIT_A=0.045;
 const WHY_Y={h:'健康を意識',r:'ご褒美',o:'その他'};
+// 食事は食品ごとに個数で記録する。[名前, 単位, 1単位あたりのタンパク質（g）, ご褒美なら1]
+const FOOD_DEF={
+  b:[['ゆで卵','個',6],['納豆','パック',7],['ヨーグルト','100g',4],['ギリシャヨーグルト','個',10],['バナナ','本',1],['スープ春雨','杯',1],['プロテイン','杯',20],['牛乳','200ml',7],['ご飯','杯',4],['オートミール','30g',4]],
+  l:[['ご飯','杯',4],['作り置き肉','100g',20],['焼き魚','切れ',18],['サラダチキン','個',22],['ゆで卵','個',6],['納豆','パック',7],['そば','玉',8],['うどん','玉',6],['サラダ','皿',1],['味噌汁','杯',2],['カレー・油そば・デリバリー','食',20,1]],
+  d:[['作り置き肉','100g',20],['鶏肉','100g',22],['焼き魚','切れ',18],['サバ缶','缶',30],['冷奴','150g',10],['納豆','パック',7],['ゆで卵','個',6],['枝豆','皿',6],['大盛りサラダ','皿',2],['サラダ','皿',1],['きゅうり','本',1],['具だくさん味噌汁','杯',3],['プロテイン','杯',20]],
+  px:[['プロテイン','杯',20],['サラダチキン','個',22],['ギリシャヨーグルト','個',10],['ゆで卵','個',6],['納豆','パック',7],['牛乳','200ml',7],['豆腐','半丁',10]]
+};
+// 組み合わせの例（初期のセット）を食品の個数に置き換えたもの
+const EX_F={
+  'ヨーグルト＋バナナ':{'ヨーグルト':1,'バナナ':1},'スープ春雨＋ゆで卵':{'スープ春雨':1,'ゆで卵':1},'ゆで卵2個＋納豆':{'ゆで卵':2,'納豆':1},'プロテイン＋バナナ':{'プロテイン':1,'バナナ':1},'プロテイン＋ゆで卵':{'プロテイン':1,'ゆで卵':1},
+  'ご飯＋作り置き肉＋サラダ＋味噌汁':{'ご飯':1,'作り置き肉':1,'サラダ':1,'味噌汁':1},'ご飯＋焼き魚＋納豆':{'ご飯':1,'焼き魚':1,'納豆':1},'そば・うどん＋ゆで卵＋サラダチキン':{'そば':1,'ゆで卵':1,'サラダチキン':1},'カレー・油そば・デリバリー（週1のご褒美）':{'カレー・油そば・デリバリー':1},
+  '大盛りサラダ＋作り置き肉＋納豆1〜2パック':{'大盛りサラダ':1,'作り置き肉':1,'納豆':1},'冷奴・枝豆・きゅうり＋焼き魚か鶏肉':{'冷奴':1,'枝豆':1,'きゅうり':1,'焼き魚':1},'具だくさん味噌汁＋ゆで卵':{'具だくさん味噌汁':1,'ゆで卵':1},'具だくさん味噌汁＋サバ缶＋サラダ':{'具だくさん味噌汁':1,'サバ缶':1,'サラダ':1},'サラダ＋ゆで卵＋プロテイン':{'サラダ':1,'ゆで卵':1,'プロテイン':1}
+};
 const PREP_T=[{n:'ゆで卵（殻付き）',k:3,q:6,un:'個'},{n:'鶏むねの作り置き（加熱後）',k:3,q:3,un:'回分'},{n:'下味冷凍の肉',k:30,q:4,un:'袋'},{n:'具だくさん味噌汁（味噌を入れる前）',k:3,q:3,un:'回分'},{n:'サラダ野菜（容器）',k:4,q:null,un:''},{n:'ゆでブロッコリー',k:3,q:null,un:''}];
 // 「もし〇〇なら△△する」の候補。id は保存に使うので変えない
 const PLANS=[
@@ -774,7 +819,10 @@ const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-check"/></s
 
 /* ---------- state ---------- */
 const S={days:{},set:{},pend:{},mode:'wait',col:null,view:'home',rd:today(),range:30,gran:'d',synced:false};
-function emptyDay(d){return {d,w:null,m:{b:{c:[],t:''},l:{c:[],t:''},d:{c:[],t:''}},dr:[],drt:'',ex:false,exk:[],ext:'',exm:null,px:[],pxt:'',u:0}}
+function emptyDay(d){return {d,w:null,m:{b:{c:[],f:{},t:''},l:{c:[],f:{},t:''},d:{c:[],f:{},t:''}},dr:[],drt:'',ex:false,exk:[],ext:'',exm:null,px:[],pxf:{},pxt:'',u:0}}
+// 食品ごとの個数 {名前: 個数}。おかしな値は捨てる
+function cnts(v){const o={};if(v&&typeof v==='object'&&!Array.isArray(v))for(const k in v){const n=Math.round(+v[k]);if(n>0&&n<100)o[k]=n}return o}
+const nf=o=>Object.keys(o||{}).length;
 function norm(v,id){
   // keeps any fields it doesn't know about, so data written by a newer version is not lost
   const x=emptyDay(id);
@@ -782,29 +830,40 @@ function norm(v,id){
   Object.assign(x,clone(v));x.d=id;
   x.w=typeof v.w==='number'&&isFinite(v.w)?v.w:null;
   x.m=Object.assign({},v.m&&typeof v.m==='object'?clone(v.m):{});
-  for(const k of ['b','l','d']){const m=x.m[k]&&typeof x.m[k]==='object'?x.m[k]:{};x.m[k]=Object.assign({},m,{c:Array.isArray(m.c)?m.c.filter(s=>typeof s==='string'):[],t:typeof m.t==='string'?m.t:''});if(!(x.m[k].y in WHY_Y))delete x.m[k].y}
+  for(const k of ['b','l','d']){const m=x.m[k]&&typeof x.m[k]==='object'?x.m[k]:{};x.m[k]=Object.assign({},m,{c:Array.isArray(m.c)?m.c.filter(s=>typeof s==='string'):[],f:cnts(m.f),t:typeof m.t==='string'?m.t:''});if(!(x.m[k].y in WHY_Y))delete x.m[k].y}
   x.dr=Array.isArray(v.dr)?v.dr.filter(s=>typeof s==='string'):[];
   x.drt=typeof v.drt==='string'?v.drt:'';
   x.exk=Array.isArray(v.exk)?v.exk.filter(s=>typeof s==='string'):[];x.ext=typeof v.ext==='string'?v.ext:'';
   x.exm=typeof v.exm==='number'&&isFinite(v.exm)&&v.exm>0?Math.round(v.exm):null;
-  x.px=Array.isArray(v.px)?v.px.filter(s=>typeof s==='string'):[];x.pxt=typeof v.pxt==='string'?v.pxt:'';
+  x.px=Array.isArray(v.px)?v.px.filter(s=>typeof s==='string'):[];x.pxf=cnts(v.pxf);x.pxt=typeof v.pxt==='string'?v.pxt:'';
   x.ex=v.ex===true||x.exk.length>0||x.exm!=null;x.u=typeof v.u==='number'?v.u:0;
   return x;
 }
 function normSet(v){v=v&&typeof v==='object'?v:{};const n=(a,b)=>typeof a==='number'&&isFinite(a)?a:b;
   return Object.assign(clone(v),{start:n(v.start,69),goal:n(v.goal,60),sd:isDate(v.sd||'')?v.sd:null,gd:isDate(v.gd||'')?v.gd:null,u:n(v.u,0)})}
-const hasMeal=(x,k)=>x.m[k].c.length>0||x.m[k].t.trim()!=='';
-const hasNonWeight=x=>x.ex||x.exk.length>0||x.ext.trim()!==''||x.exm!=null||x.dr.length>0||x.drt.trim()!==''||x.px.length>0||x.pxt.trim()!==''||MEALS.some(m=>hasMeal(x,m.k));
-const hasPx=x=>x.px.length>0||x.pxt.trim()!=='';
+const hasMeal=(x,k)=>x.m[k].c.length>0||nf(x.m[k].f)>0||x.m[k].t.trim()!=='';
+const hasNonWeight=x=>x.ex||x.exk.length>0||x.ext.trim()!==''||x.exm!=null||x.dr.length>0||x.drt.trim()!==''||x.px.length>0||nf(x.pxf)>0||x.pxt.trim()!==''||MEALS.some(m=>hasMeal(x,m.k));
+const hasPx=x=>x.px.length>0||nf(x.pxf)>0||x.pxt.trim()!=='';
 // タンパク質の目安（g）。自由入力の分は数えない
 function defMenu(k){if(k==='px')return EXTRAS.map(e=>({n:e[0],p:e[1],rw:false,off:false}));const m=MEALS.find(q=>q.k===k);return m.o.map((n,i)=>({n,p:m.p[i],rw:(m.rw||[]).includes(i),off:false}))}
 function menus(k){const a=S.set.menus&&S.set.menus[k];if(!Array.isArray(a))return defMenu(k);
   return a.filter(o=>o&&typeof o.n==='string'&&o.n.trim()).map(o=>({n:o.n.trim(),p:typeof o.p==='number'&&isFinite(o.p)&&o.p>=0?o.p:null,rw:o.rw===true,off:o.off===true}))}
+function defFoods(k){return FOOD_DEF[k].map(a=>({n:a[0],u:a[1],p:a[2],rw:!!a[3],off:false}))}
+function foods(k){const a=S.set.foods&&S.set.foods[k];if(!Array.isArray(a))return defFoods(k);
+  return a.filter(o=>o&&typeof o.n==='string'&&o.n.trim()).map(o=>({n:o.n.trim(),u:typeof o.u==='string'?o.u:'',p:typeof o.p==='number'&&isFinite(o.p)&&o.p>=0?o.p:null,rw:o.rw===true,off:o.off===true}))}
+function foodOf(k,n){return foods(k).find(o=>o.n===n)||defFoods(k).find(o=>o.n===n)||null}
+const unitLab=o=>o&&o.u?(/^\d/.test(o.u)?o.u:'1'+o.u):'';
+// 組み合わせの例。セット（menus）を例として使い、分かるものは食品の個数に置き換えられる
+function examples(k){if(k==='px')return [];return menus(k).filter(o=>!o.off&&o.n!=='抜き').map(o=>({n:o.n,f:EX_F[o.n]||null}))}
+function fText(k,f){return Object.keys(f).map(n=>n+(f[n]>1?'×'+f[n]:'')).join('、')}
 function protOf(k,n){const f=menus(k).find(o=>o.n===n)||defMenu(k).find(o=>o.n===n);return f&&f.p?f.p:0}
-function protein(x){let g=0;for(const m of MEALS)for(const c of x.m[m.k].c)g+=protOf(m.k,c);for(const c of x.px)g+=protOf('px',c);return g}
+function fProt(k,f){let g=0;for(const n in f){const o=foodOf(k,n);if(o&&o.p)g+=o.p*f[n]}return g}
+function protein(x){let g=0;for(const m of MEALS){for(const c of x.m[m.k].c)g+=protOf(m.k,c);g+=fProt(m.k,x.m[m.k].f)}for(const c of x.px)g+=protOf('px',c);g+=fProt('px',x.pxf);return Math.round(g)}
 const isRwItem=(k,n)=>n===REWARD||menus(k).some(o=>o.n===n&&o.rw);
-const isReward=x=>MEALS.some(m=>x.m[m.k].c.some(c=>isRwItem(m.k,c))||(x.m[m.k].y==='r'&&hasMeal(x,m.k)));
+const isRwFood=(k,n)=>{const o=foodOf(k,n);return !!(o&&o.rw)};
+const isReward=x=>MEALS.some(m=>x.m[m.k].c.some(c=>isRwItem(m.k,c))||Object.keys(x.m[m.k].f).some(n=>isRwFood(m.k,n))||(x.m[m.k].y==='r'&&hasMeal(x,m.k)));
 function usage(k){const t=today(),c={};for(const x of Object.values(S.days)){if(x.d<addD(t,-60))continue;for(const n of (k==='px'?x.px:x.m[k].c))c[n]=(c[n]||0)+1}return c}
+function fUsage(k){const t=today(),c={};for(const x of Object.values(S.days)){if(x.d<addD(t,-60))continue;const f=k==='px'?x.pxf:x.m[k].f;for(const n in f)c[n]=(c[n]||0)+1}return c}
 /* 作り置き */
 function preps(){const a=S.set.prep;return Array.isArray(a)?a.filter(o=>o&&typeof o.n==='string'&&typeof o.id==='string'&&isDate(o.made||'')):[]}
 const prepKeep=o=>typeof o.k==='number'&&o.k>0?o.k:3;
@@ -822,7 +881,7 @@ const getDay=d=>S.days[d]?clone(S.days[d]):emptyDay(d);
    Rules for future changes (see DEVELOPMENT.md):
    - never rename KEY; change the data format only through migrate()
    - every app update first keeps a copy of the stored data (BK_PREFIX), plus one copy a day */
-const APP_VER='2026.12.31-5',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
+const APP_VER='2026.12.31-6',DATA_VER=1,BK_PREFIX='kenko-kiroku-bk:',BK_MAX=6;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 function bkKeys(){const ks=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BK_PREFIX))ks.push(k)}}catch(e){}return ks.sort()}
@@ -1040,8 +1099,8 @@ function renderWeek(){
   $('r-week').innerHTML=h;
 }
 const CHEV='<svg class="i chev" viewBox="0 0 24 24"><use href="#ic-r"/></svg>';
-function mealText(x,k){const m=x.m[k],a=m.c.slice();if(m.t.trim())a.push(m.t.trim());return a.join('、')+(m.y&&m.t.trim()?'（'+WHY_Y[m.y]+'）':'')}
-function pxText(x){const a=x.px.slice();if(x.pxt.trim())a.push(x.pxt.trim());return a.join('、')}
+function mealText(x,k){const m=x.m[k],a=m.c.slice();if(nf(m.f))a.push(fText(k,m.f));if(m.t.trim())a.push(m.t.trim());return a.join('、')+(m.y&&m.t.trim()?'（'+WHY_Y[m.y]+'）':'')}
+function pxText(x){const a=x.px.slice();if(nf(x.pxf))a.push(fText('px',x.pxf));if(x.pxt.trim())a.push(x.pxt.trim());return a.join('、')}
 function exText(x){const a=x.exk.slice();if(x.exm!=null)a.push(x.exm+'分');if(x.ext.trim())a.push(x.ext.trim());return a.length?a.join('、'):x.ex?'やった':''}
 function drinkText(x){const a=x.dr.slice();if(x.drt.trim())a.push(x.drt.trim());return a.join('、')}
 function renderDay(){
@@ -1116,33 +1175,71 @@ function renderOpts(k,sel){
 const sheetSel=()=>[...$('m-opts').querySelectorAll('input:checked')].map(i=>i.value);
 function whyShow(){const k=S.sheet&&S.sheet.k;$('m-why').hidden=!(k&&'bld'.includes(k)&&k.length===1&&$('m-free').value.trim())}
 function setWhy(y){for(const b of $('m-whyb').children)b.setAttribute('aria-pressed',String(b.dataset.y===y));S.sheetY=y||''}
+/* 食事・間食：食品を押すたびに1つ増える。組み合わせは参考の例として小さく出す */
+const FOOD_LIM=8;
+function fsState(k,x){
+  const src=k==='px'?{c:x.px,f:x.pxf}:x.m[k],f=Object.assign({},src.f),legacy=[];let skip=false;
+  for(const c of src.c){if(c==='抜き'){skip=true;continue}
+    const mp=EX_F[c];if(mp&&k!=='px'){for(const n in mp)f[n]=(f[n]||0)+mp[n]}else legacy.push(c)}
+  return {f,legacy,skip};
+}
+function renderFoods(){
+  const k=S.sheet.k,st=S.fs,use=fUsage(k),fl=foods(k);
+  let vis=fl.map((o,i)=>({o,i})).filter(q=>!q.o.off||st.f[q.o.n]).sort((a,b)=>(use[b.o.n]||0)-(use[a.o.n]||0)||a.i-b.i).map(q=>q.o);
+  for(const n in st.f)if(!vis.some(o=>o.n===n))vis.unshift({n,u:'',p:null});
+  let list=vis,more=0;
+  if(!sheetAll&&vis.length>FOOD_LIM+1){list=vis.filter((o,i)=>i<FOOD_LIM||st.f[o.n]);more=vis.length-list.length}
+  let h='';
+  if(k!=='px')h+='<button type="button" class="fskip'+(st.skip?' on':'')+'" data-fskip="1" aria-pressed="'+st.skip+'">抜き（食べなかった）</button>';
+  h+='<div class="fgrid">'+list.map(o=>{const n=st.f[o.n]||0;return '<div class="fi'+(n?' on':'')+'"><button type="button" class="fadd" data-fa="'+esc(o.n)+'" aria-label="'+esc(o.n)+'を1つ足す（今'+n+'）"><b>'+esc(o.n)+'</b><small>'+esc(unitLab(o))+(o.p?' 約'+o.p+'g':'')+(o.rw?' ・ご褒美':'')+'</small>'+(n?'<span class="cnt num">'+n+'</span>':'')+'</button>'+(n?'<button type="button" class="fsub" data-fs="'+esc(o.n)+'" aria-label="'+esc(o.n)+'を1つ減らす">−</button>':'')+'</div>'}).join('')+'</div>';
+  if(more)h+='<button class="btn ghost full" type="button" id="m-more">ほかの食品を表示（'+more+'）</button>';
+  if(st.legacy.length)h+='<div class="legacy"><span class="lab">以前の記録（セット）</span>'+st.legacy.map((c,i)=>'<button type="button" data-lg="'+i+'">'+esc(c)+' ×</button>').join('')+'</div>';
+  const ex=examples(k);
+  if(ex.length)h+='<details class="exs"><summary>組み合わせの例</summary><ul>'+ex.map((e,i)=>'<li>'+(e.f?'<button type="button" data-ex="'+i+'">'+esc(e.n)+'<span>入れる</span></button>':'<span class="nx">'+esc(e.n)+'</span>')+'</li>').join('')+'</ul></details>';
+  $('m-opts').innerHTML=h;
+  const g=fProt(k,st.f)+st.legacy.reduce((a,c)=>a+protOf(k,c),0);
+  $('m-sum').hidden=false;$('m-sum').textContent=st.skip?'抜き':nf(st.f)||st.legacy.length?fText(k,st.f)+(st.legacy.length?(nf(st.f)?'、':'')+st.legacy.join('、'):'')+' ・ タンパク質 約'+Math.round(g)+'g':'食べたものを押してください。押すたびに1つ増えます';
+  $('m-filter').hidden=!(sheetAll&&vis.length>10);
+}
 function openMeal(k,d){
   d=d||S.rd;const x=getDay(d),info=sheetInfo(k);S.sheet={k,d};
+  const isF=k==='px'||MEALS.some(m=>m.k===k);S.fs=isF?fsState(k,x):null;$('m-sum').hidden=true;
   $('m-title').textContent=info.title;$('m-date').textContent=jp(d);
   let sel=k==='dr'?x.dr:k==='ex'?x.exk:k==='px'?x.px:x.m[k].c;
   if(k==='ex'&&x.ex&&!sel.length&&!x.ext.trim()&&x.exm==null)sel=['その他'];
   sheetAll=false;$('m-filter').value='';
-  $('m-opts').className='opts'+(info.single?' one':'');
-  renderOpts(k,sel);
+  $('m-opts').className=isF?'fpick':'opts'+(info.single?' one':'');
+  if(isF)renderFoods();else renderOpts(k,sel);
   $('m-free').value=k==='dr'?x.drt:k==='ex'?x.ext:k==='px'?x.pxt:x.m[k].t;
-  $('m-free').placeholder=k==='dr'?'量や種類のメモ（例：ビール1缶）':k==='ex'?'内容のメモ（例：ステージ5まで）':k==='px'?'その他のメモ（例：チーズ1個）':'セット以外のとき（例：外食の定食）';
+  $('m-free').placeholder=k==='dr'?'量や種類のメモ（例：ビール1缶）':k==='ex'?'内容のメモ（例：ステージ5まで）':k==='px'?'その他のメモ（例：チーズ1個）':'一覧にないもの（例：外食の定食）';
   $('m-minw').hidden=k!=='ex';$('m-min').value=k==='ex'&&exMin(x)?exMin(x):'';
   $('m-edit').hidden=!info.menu;
   setWhy(info.menu&&k!=='px'?x.m[k].y:'');whyShow();
   const wk=weekStats(weekKey(d));
-  $('m-hint').textContent=k==='l'?'今週のご褒美 '+wk.rw+'回（目安は週1回）':k==='dr'?'今週のお酒 '+wk.alc+'日':k==='ex'?'今週の運動 '+wk.min+'分（RFA '+wk.rfa+'回）。目安は週'+EX_GOAL+'分、RFAは週'+RFA_GOAL+'回以上':k==='px'?'この日のタンパク質 約'+protein(x)+'g（目安'+PROT_LO+'〜'+PROT_HI+'g）':info.single?'1つ選びます（もう一度押すと外れます）':'いくつでも選べます';
+  $('m-hint').textContent=k==='l'?'今週のご褒美 '+wk.rw+'回（目安は週1回）':k==='dr'?'今週のお酒 '+wk.alc+'日':k==='ex'?'今週の運動 '+wk.min+'分（RFA '+wk.rfa+'回）。目安は週'+EX_GOAL+'分、RFAは週'+RFA_GOAL+'回以上':k==='px'?'この日のタンパク質 約'+protein(x)+'g（目安'+PROT_LO+'〜'+PROT_HI+'g）':isF?'この日のタンパク質 約'+protein(x)+'g（目安'+PROT_LO+'〜'+PROT_HI+'g）':'いくつでも選べます';
   try{mdlg.showModal()}catch(e){mdlg.setAttribute('open','')}
 }
 $('m-opts').addEventListener('change',e=>{
   // 1つだけ選ぶ食事は他を外す。「抜き」は他の候補と同時に選べない
-  const t=e.target;if(!t.checked||!S.sheet)return;
+  const t=e.target;if(!t.checked||!S.sheet||S.fs)return;
   const all=[...$('m-opts').querySelectorAll('input')],single=sheetInfo(S.sheet.k).single;
   if(single||t.value==='抜き')all.forEach(i=>{if(i!==t)i.checked=false});
   else all.forEach(i=>{if(i.value==='抜き')i.checked=false});
 });
 $('m-cancel').addEventListener('click',()=>mdlg.close());
-$('m-opts').addEventListener('click',e=>{if(e.target.closest('#m-more')&&S.sheet){sheetAll=true;renderOpts(S.sheet.k,sheetSel())}});
-$('m-filter').addEventListener('input',()=>{const q=$('m-filter').value.trim();for(const l of $('m-opts').querySelectorAll('.opt'))l.hidden=!!q&&!l.querySelector('input').checked&&!l.textContent.includes(q)});
+$('m-opts').addEventListener('click',e=>{if(!S.sheet)return;
+  if(e.target.closest('#m-more')){sheetAll=true;if(S.fs)renderFoods();else renderOpts(S.sheet.k,sheetSel());return}
+  const st=S.fs;if(!st)return;
+  const a=e.target.closest('[data-fa]'),b=e.target.closest('[data-fs]'),sk=e.target.closest('[data-fskip]'),lg=e.target.closest('[data-lg]'),ex=e.target.closest('[data-ex]');
+  if(a){const n=a.dataset.fa;st.f[n]=Math.min(99,(st.f[n]||0)+1);st.skip=false}
+  else if(b){const n=b.dataset.fs;st.f[n]=(st.f[n]||0)-1;if(st.f[n]<=0)delete st.f[n]}
+  else if(sk){st.skip=!st.skip;if(st.skip){st.f={};st.legacy=[]}}
+  else if(lg){st.legacy.splice(+lg.dataset.lg,1)}
+  else if(ex){const e2=examples(S.sheet.k)[+ex.dataset.ex];if(e2&&e2.f){for(const n in e2.f)st.f[n]=(st.f[n]||0)+e2.f[n];st.skip=false}}
+  else return;
+  const open=!!$('m-opts').querySelector('details.exs[open]');renderFoods();if(open&&ex){const dd=$('m-opts').querySelector('details.exs');if(dd)dd.open=true}});
+$('m-filter').addEventListener('input',()=>{const q=$('m-filter').value.trim();for(const l of $('m-opts').querySelectorAll('.opt'))l.hidden=!!q&&!l.querySelector('input').checked&&!l.textContent.includes(q);
+  for(const l of $('m-opts').querySelectorAll('.fi'))l.hidden=!!q&&!l.classList.contains('on')&&!l.textContent.includes(q)});
 $('m-free').addEventListener('input',whyShow);
 $('m-whyb').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;setWhy(S.sheetY===b.dataset.y?'':b.dataset.y)});
 $('m-minq').addEventListener('click',e=>{const b=e.target.closest('[data-min]');if(!b)return;$('m-min').value=(parseInt($('m-min').value,10)||0)+ +b.dataset.min});
@@ -1152,8 +1249,8 @@ $('m-form').addEventListener('submit',e=>{e.preventDefault();if(!S.sheet)return;
   const {k,d}=S.sheet,x=getDay(d),prev=getDay(d),sel=sheetSel(),txt=$('m-free').value;
   if(k==='dr'){x.dr=sel;x.drt=txt}
   else if(k==='ex'){const mn=parseInt($('m-min').value,10);x.exk=sel;x.ext=txt;x.exm=mn>0?Math.min(600,mn):null;x.ex=sel.length>0||txt.trim()!==''||x.exm!=null}
-  else if(k==='px'){x.px=sel;x.pxt=txt}
-  else{x.m[k].c=sel;x.m[k].t=txt;if(txt.trim()&&S.sheetY)x.m[k].y=S.sheetY;else delete x.m[k].y}
+  else if(k==='px'){const st=S.fs;x.px=st.legacy.slice();x.pxf=cnts(st.f);x.pxt=txt}
+  else{const st=S.fs;x.m[k].c=st.skip?['抜き']:st.legacy.slice();x.m[k].f=st.skip?{}:cnts(st.f);x.m[k].t=txt;if(txt.trim()&&S.sheetY)x.m[k].y=S.sheetY;else delete x.m[k].y}
   if(JSON.stringify(Object.assign({},x,{u:0}))!==JSON.stringify(Object.assign({},prev,{u:0}))){putDay(x);snack(jp(d)+'の'+$('m-title').textContent+'を保存しました',()=>putDay(prev))}
   mdlg.close();
 });
@@ -1323,23 +1420,33 @@ rvdlg.addEventListener('click',e=>{if(e.target===rvdlg)rvdlg.close()});
 
 /* ---------- menu editor ---------- */
 const medlg=$('medlg'),ME_KEYS=[['b','朝食'],['l','昼食'],['d','夕食'],['px','間食']];
-let meTab='b',meDraft={};
-function meRead(){const rows=[...$('me-list').querySelectorAll('.mrow')];meDraft[meTab]=rows.map(r=>({n:r.querySelector('.mn').value,p:r.querySelector('.mp').value===''?null:Math.max(0,Math.round(+r.querySelector('.mp').value)),rw:r.querySelector('.mrw').checked,off:r.querySelector('.moff').checked}))}
+let meTab='b',meDraft={},exDraft={};
+function meRead(){
+  meDraft[meTab]=[...$('me-list').querySelectorAll('.mrow')].map(r=>({n:r.querySelector('.mn').value,u:r.querySelector('.mu').value.trim(),p:r.querySelector('.mp').value===''?null:Math.max(0,Math.round(+r.querySelector('.mp').value)),rw:r.querySelector('.mrw').checked,off:r.querySelector('.moff').checked}));
+  if(meTab!=='px')exDraft[meTab]=[...$('me-ex').querySelectorAll('.xrow')].map((r,i)=>Object.assign({},exDraft[meTab][i],{n:r.querySelector('.xn').value}));
+}
 function meRender(){
   for(const b of $('me-tab').children)b.setAttribute('aria-pressed',String(b.dataset.mk===meTab));
-  const list=meDraft[meTab]||(meDraft[meTab]=menus(meTab).map(o=>Object.assign({},o))),use=usage(meTab);
-  $('me-list').innerHTML=list.map((o,i)=>'<div class="mrow'+(o.off?' off':'')+'"><input class="free mn" value="'+esc(o.n)+'" aria-label="セットの名前" placeholder="セットの名前"><div class="mr2"><label>タンパク質<input class="mp" type="number" inputmode="numeric" min="0" max="200" value="'+(o.p==null?'':o.p)+'">g</label><label class="ck"><input type="checkbox" class="mrw"'+(o.rw?' checked':'')+'>ご褒美</label><label class="ck"><input type="checkbox" class="moff"'+(o.off?' checked':'')+'>隠す</label><button class="icb" type="button" data-mdel="'+i+'" aria-label="このセットを消す"><svg class="i"><use href="#ic-del"/></svg></button></div><span class="lab">直近60日で'+(use[o.n]||0)+'回</span></div>').join('')||'<p class="empty">セットがありません</p>';
+  const list=meDraft[meTab]||(meDraft[meTab]=foods(meTab).map(o=>Object.assign({},o))),use=fUsage(meTab);
+  $('me-list').innerHTML=list.map((o,i)=>'<div class="mrow'+(o.off?' off':'')+'"><input class="free mn" value="'+esc(o.n)+'" aria-label="食品の名前" placeholder="食品の名前"><div class="mr2"><label>単位<input class="mu" type="text" value="'+esc(o.u||'')+'" placeholder="個"></label><label>1つで<input class="mp" type="number" inputmode="numeric" min="0" max="200" value="'+(o.p==null?'':o.p)+'">g</label><label class="ck"><input type="checkbox" class="mrw"'+(o.rw?' checked':'')+'>ご褒美</label><label class="ck"><input type="checkbox" class="moff"'+(o.off?' checked':'')+'>隠す</label><button class="icb" type="button" data-mdel="'+i+'" aria-label="この食品を消す"><svg class="i"><use href="#ic-del"/></svg></button></div><span class="lab">直近60日で'+(use[o.n]||0)+'日</span></div>').join('')||'<p class="empty">食品がありません</p>';
+  const exw=$('me-exw');exw.hidden=meTab==='px';
+  if(meTab!=='px'){const ex=exDraft[meTab]||(exDraft[meTab]=menus(meTab).filter(o=>o.n!=='抜き').map(o=>Object.assign({},o)));
+    $('me-ex').innerHTML=ex.map((o,i)=>'<div class="xrow"><input class="free xn" value="'+esc(o.n)+'" aria-label="組み合わせの例" placeholder="例：ゆで卵2個＋納豆"><button class="icb" type="button" data-xdel="'+i+'" aria-label="この例を消す"><svg class="i"><use href="#ic-del"/></svg></button></div>').join('')||'<p class="empty">例がありません</p>'}
 }
-function openMenuEd(k){meTab=k&&ME_KEYS.some(q=>q[0]===k)?k:'b';meDraft={};meRender();try{medlg.showModal()}catch(e){medlg.setAttribute('open','')}}
+function openMenuEd(k){meTab=k&&ME_KEYS.some(q=>q[0]===k)?k:'b';meDraft={};exDraft={};meRender();try{medlg.showModal()}catch(e){medlg.setAttribute('open','')}}
 $('me-tab').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;meRead();meTab=b.dataset.mk;meRender()});
 $('me-list').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;meRead();meDraft[meTab].splice(+b.dataset.mdel,1);meRender()});
-$('me-add').addEventListener('click',()=>{meRead();meDraft[meTab].push({n:'',p:null,rw:false,off:false});meRender();const ins=$('me-list').querySelectorAll('.mn');if(ins.length)ins[ins.length-1].focus()});
+$('me-ex').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;meRead();exDraft[meTab].splice(+b.dataset.xdel,1);meRender()});
+$('me-add').addEventListener('click',()=>{meRead();meDraft[meTab].push({n:'',u:'個',p:null,rw:false,off:false});meRender();const ins=$('me-list').querySelectorAll('.mn');if(ins.length)ins[ins.length-1].focus()});
+$('me-xadd').addEventListener('click',()=>{meRead();exDraft[meTab].push({n:''});meRender();const ins=$('me-ex').querySelectorAll('.xn');if(ins.length)ins[ins.length-1].focus()});
 $('me-cancel').addEventListener('click',()=>medlg.close());
-$('me-reset').addEventListener('click',()=>{meDraft[meTab]=defMenu(meTab);meRender();snack('初期のセットを表示しました。保存すると戻ります')});
+$('me-reset').addEventListener('click',()=>{meDraft[meTab]=defFoods(meTab);if(meTab!=='px')exDraft[meTab]=defMenu(meTab).filter(o=>o.n!=='抜き');meRender();snack('初期の内容を表示しました。保存すると戻ります')});
 $('me-form').addEventListener('submit',e=>{e.preventDefault();meRead();
-  const out=Object.assign({},S.set.menus&&typeof S.set.menus==='object'?S.set.menus:{});
-  for(const k in meDraft){const seen=new Set();out[k]=meDraft[k].map(o=>Object.assign(o,{n:o.n.trim()})).filter(o=>o.n&&!seen.has(o.n)&&seen.add(o.n))}
-  putSet(Object.assign(clone(S.set),{menus:out}));medlg.close();snack('セットを保存しました');renderGuide();});
+  const uniq=a=>{const seen=new Set();return a.map(o=>Object.assign({},o,{n:(o.n||'').trim()})).filter(o=>o.n&&!seen.has(o.n)&&seen.add(o.n))};
+  const fo=Object.assign({},S.set.foods&&typeof S.set.foods==='object'?S.set.foods:{}),mo=Object.assign({},S.set.menus&&typeof S.set.menus==='object'?S.set.menus:{});
+  for(const k in meDraft)fo[k]=uniq(meDraft[k]);
+  for(const k in exDraft)mo[k]=uniq(exDraft[k]).concat(menus(k).filter(o=>o.n==='抜き'));
+  putSet(Object.assign(clone(S.set),{foods:fo,menus:mo}));medlg.close();snack('食品と組み合わせを保存しました');});
 medlg.addEventListener('click',e=>{if(e.target===medlg)medlg.close()});
 
 /* ---------- prep (作り置き) ---------- */
@@ -1473,7 +1580,8 @@ const MEAL_REC={
 const PDAY=[['朝','ゆで卵2個＋納豆1パック',19],['昼','ご飯＋鶏むね150g＋味噌汁',40],['夜','サバ缶1缶＋冷奴',40],['間食','サラダチキン1個',22]];
 const PFOOD=[['鶏むね（皮なし）100g','約23g'],['サバ水煮缶 1缶','約30g'],['サラダチキン 1個','約20〜25g'],['鮭 1切れ','約18g'],['豚こま 100g','約18g'],['木綿豆腐 150g','約10g'],['納豆 1パック','約7g'],['ゆで卵 1個','約6g'],['ギリシャヨーグルト 100g','約10g'],['ヨーグルト 100g','約4g']];
 const FOODS=[
-  {n:'鶏むね肉',how:['塩麹か味噌＋みりんで下味をつけ、保存袋で平らにして冷凍','または蒸し鶏にして、薄く切って保存'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月（おいしいのは2〜3週間）'],['加熱後（冷蔵）','2〜3日']],tip:'塩麹に漬けるとやわらかく仕上がる。中までしっかり火を通す'},
+  {n:'鶏むね肉',how:['そぎ切りか一口大に切り、フォークで数か所刺すと味がしみてやわらかくなる','下の下味から選んで保存袋に入れ、もみ込む','空気を抜いて平らにし、冷凍する（1枚ずつ分けると使いやすい）','使う前の晩に冷蔵庫へ移して解凍し、焼く・蒸す・レンジで加熱する'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月（おいしいのは2〜3週間）'],['加熱後（冷蔵）','2〜3日']],tip:'塩麹やヨーグルトに漬けるとやわらかく仕上がる。中まで白くなるまでしっかり火を通す',
+   mar:[['塩麹','塩麹 大さじ1.5','いちばん手軽。焼いても蒸してもしっとり'],['味噌＋みりん','味噌 大さじ1、みりん 大さじ1','焦げやすいので弱めの火で'],['醤油＋生姜＋にんにく','醤油 大さじ1.5、酒 大さじ1、生姜・にんにく 各小さじ1','から揚げ風。焼くだけで1品'],['タンドリー風','無糖ヨーグルト 大さじ3、カレー粉 小さじ2、塩 小さじ1/2、にんにく 少々','ヨーグルトでやわらかくなる'],['塩レモン','塩 小さじ1/2、レモン汁 大さじ1、オリーブ油 小さじ1、こしょう','さっぱり。サラダにのせやすい'],['ねぎ塩','長ねぎ 1/3本（みじん切り）、ごま油 小さじ2、鶏がらスープの素 小さじ1','香りがよく、ご飯にも合う'],['梅しそ','梅干し 1〜2個（たたく）、大葉 3枚、みりん 小さじ1','夏や食欲がない日に'],['オイスター','オイスターソース 大さじ1、醤油 小さじ1、ごま油 小さじ1','中華風。野菜と炒めても'],['ヤンニョム風','コチュジャン 大さじ1、醤油 小さじ2、はちみつ 小さじ1、にんにく 少々','甘辛。少し辛さがほしい日に'],['ポン酢＋柚子こしょう','ポン酢 大さじ2、柚子こしょう 小さじ1/2','焼いたあと冷やしてもおいしい'],['ハーブソルト','ハーブソルト 小さじ1、オリーブ油 小さじ1','洋風。そのままでもサラダチキン風に']]},
   {n:'鶏もも肉',how:['醤油＋生姜＋にんにくで下味冷凍','解凍して焼くだけで1品になる'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月'],['加熱後（冷蔵）','2〜3日']],tip:'皮を外すと脂質を減らせる'},
   {n:'豚こま',how:['味噌＋みりんで下味冷凍','しゃぶしゃぶ用は、ゆでてから冷蔵でもよい'],keep:[['生（冷蔵）','1〜2日'],['下味冷凍','約1か月'],['加熱後（冷蔵）','2〜3日']],tip:'夜の豚しゃぶサラダに使いやすい'},
   {n:'ひき肉',how:['買った日にそぼろにするか、すぐ冷凍する'],keep:[['生（冷蔵）','当日〜翌日'],['冷凍','2〜3週間'],['そぼろ（冷蔵）','2〜3日']],tip:'傷みやすいので後回しにしない'},
@@ -1493,14 +1601,16 @@ function renderGuide(){
   const r=MEAL_REC[mealTab],m=MEALS.find(q=>q.k===mealTab);
   for(const b of $('g-meal-tab').children)b.setAttribute('aria-pressed',String(b.dataset.mt===mealTab));
   $('g-meal').innerHTML='<div class="mg"><h4>おすすめ（タンパク質の目安）</h4><div class="rec">'+r.rec.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('')+'</div>'+
-    '<h4>登録しているセット</h4><div class="base">'+menus(mealTab).filter(o=>!o.off).map(o=>'<span>'+esc(o.n)+(o.p?' 約'+o.p+'g':'')+'</span>').join('')+'</div><button class="btn ghost" type="button" data-med="'+mealTab+'" style="padding:0 4px">セットを編集する</button>'+
+    '<h4>記録できる食品</h4><div class="base">'+foods(mealTab).filter(o=>!o.off).map(o=>'<span>'+esc(o.n)+(o.p?' '+esc(unitLab(o))+' 約'+o.p+'g':'')+'</span>').join('')+'</div>'+
+    '<h4>組み合わせの例</h4><div class="base">'+examples(mealTab).map(o=>'<span>'+esc(o.n)+'</span>').join('')+'</div><button class="btn ghost" type="button" data-med="'+mealTab+'" style="padding:0 4px">食品と組み合わせを編集する</button>'+
     '<h4>コツ</h4><ul class="short">'+r.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
   const mx=Math.max(...PDAY.map(p=>p[2]));
   $('g-pbars').innerHTML=PDAY.map(p=>'<div class="pbar"><b>'+p[0]+'</b><span class="tr"><i style="width:'+Math.round(p[2]/mx*100)+'%"></i></span><span class="num">約'+p[2]+'g</span><small>'+esc(p[1])+'</small></div>').join('');
   $('g-pgrid').innerHTML=PFOOD.map(p=>'<div><span>'+esc(p[0])+'</span><b>'+esc(p[1])+'</b></div>').join('');
   $('g-food-chips').innerHTML=FOODS.map((f,i)=>'<button type="button" data-f="'+i+'" aria-pressed="'+(i===foodSel)+'">'+esc(f.n)+'</button>').join('');
   const f=FOODS[foodSel];
-  $('g-food').innerHTML='<h4>'+esc(f.n)+'</h4><div class="keep">'+f.keep.map(k=>'<div><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b></div>').join('')+'</div><ol>'+f.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol><p class="sm" style="margin:0">'+esc(f.tip)+'</p>';
+  $('g-food').innerHTML='<h4>'+esc(f.n)+'</h4><div class="keep">'+f.keep.map(k=>'<div><span>'+esc(k[0])+'</span><b>'+esc(k[1])+'</b></div>').join('')+'</div><ol>'+f.how.map(h=>'<li>'+esc(h)+'</li>').join('')+'</ol><p class="sm" style="margin:0">'+esc(f.tip)+'</p>'+
+    (f.mar?'<h4 style="margin-top:14px">下味のバリエーション（1枚 約300gあたり）</h4><div class="mar">'+f.mar.map(m=>'<div><b>'+esc(m[0])+'</b><span>'+esc(m[1])+'</span><small>'+esc(m[2])+'</small></div>').join('')+'</div>':'');
   $('g-wkplan').innerHTML=WKPLAN.map(d=>'<div class="'+d[2]+'"><b>'+d[0]+'</b>'+esc(d[1])+'</div>').join('');
 }
 $('g-meal').addEventListener('click',e=>{const b=e.target.closest('[data-med]');if(b)openMenuEd(b.dataset.med)});
@@ -1540,7 +1650,7 @@ function fillMissing(cur,v){
   if(!x.dr.length&&v.dr.length){x.dr=v.dr.slice();ch=true}
   if(!x.drt.trim()&&v.drt.trim()){x.drt=v.drt;ch=true}
   if(!x.ex&&v.ex){x.ex=true;x.exk=v.exk.slice();x.ext=v.ext;x.exm=v.exm;ch=true}
-  if(!hasPx(x)&&hasPx(v)){x.px=v.px.slice();x.pxt=v.pxt;ch=true}
+  if(!hasPx(x)&&hasPx(v)){x.px=v.px.slice();x.pxf=Object.assign({},v.pxf);x.pxt=v.pxt;ch=true}
   if(ch)x.u=Date.now();
   return ch?x:null;
 }
