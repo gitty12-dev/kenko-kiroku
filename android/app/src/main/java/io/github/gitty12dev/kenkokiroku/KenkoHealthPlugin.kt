@@ -89,7 +89,7 @@ class KenkoHealthPlugin : Plugin() {
 
     /** Health Connect の許可画面を開く */
     @PluginMethod
-    fun requestPermissions(call: PluginCall) {
+    fun askPermissions(call: PluginCall) {
         if (sdkStatus() != HealthConnectClient.SDK_AVAILABLE) {
             call.reject("Health Connect が使えません"); return
         }
