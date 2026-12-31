@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">健康記録</string>
+    <string name="title_activity_main">健康記録</string>
+    <string name="package_name">io.github.gitty12dev.kenkokiroku</string>
+    <string name="custom_url_scheme">io.github.gitty12dev.kenkokiroku</string>
+    <string name="privacy_title">健康記録とHealth Connect</string>
+    <string name="privacy_text">健康記録は、Health Connect から体重・歩数・運動・睡眠を読み取り、このスマホのアプリの中だけに保存します。\n\n読み取ったデータを外部のサーバーへ送ることはありません。Health Connect へ書き込むこともありません。\n\n許可はいつでも Health Connect の設定から取り消せます。</string>
+</resources>

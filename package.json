@@ -1,0 +1,13 @@
+{
+  "name": "kenko-kiroku-android",
+  "private": true,
+  "description": "健康記録をAndroidアプリとして包み、Health Connectを読むための殻",
+  "scripts": {},
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.gitty12dev.kenkokiroku",
+  "appName": "健康記録",
+  "webDir": "www",
+  "server": {
+    "url": "https://gitty12-dev.github.io/kenko-kiroku/",
+    "androidScheme": "https",
+    "errorPath": "index.html"
+  },
+  "android": { "allowMixedContent": false }
+}
