@@ -75,7 +75,7 @@
 
   async function connectHc(){
     const P=plugin();if(!P)return;
-    try{const r=await P.requestPermissions();granted=r.granted||[]}catch(e){lastInfo={t:Date.now(),error:String(e&&e.message||e)}}
+    try{const r=await P.askPermissions();granted=r.granted||[]}catch(e){lastInfo={t:Date.now(),error:String(e&&e.message||e)}}
     render();if(granted.length)importNow(true);
   }
 
