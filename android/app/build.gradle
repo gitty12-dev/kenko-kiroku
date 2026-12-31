@@ -1,6 +1,8 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+def kkVersion = (System.getenv('KK_VERSION_CODE') ?: '1').toInteger()
+
 android {
     namespace = "io.github.gitty12dev.kenkokiroku"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,8 +10,8 @@ android {
         applicationId "io.github.gitty12dev.kenkokiroku"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode (System.getenv("KK_VERSION_CODE") ?: "1").toInteger()
-        versionName "1.0." + (System.getenv("KK_VERSION_CODE") ?: "1")
+        versionCode kkVersion
+        versionName "1.0." + kkVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,20 +19,8 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    signingConfigs {
-        release {
-            // 署名の鍵はリポジトリに置かず、ビルド時に環境変数で渡す（GitHub Actions の Secrets）
-            if (System.getenv("KK_KEYSTORE")) {
-                storeFile file(System.getenv("KK_KEYSTORE"))
-                storePassword System.getenv("KK_STORE_PASSWORD")
-                keyAlias System.getenv("KK_KEY_ALIAS")
-                keyPassword System.getenv("KK_KEY_PASSWORD")
-            }
-        }
-    }
     buildTypes {
         release {
-            if (System.getenv("KK_KEYSTORE")) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
