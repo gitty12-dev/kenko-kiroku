@@ -24,7 +24,7 @@ function boot(stored,extra){
   ctx.window=ctx;vm.createContext(ctx);
   const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
   let src=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'));
-  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,fsState,mealText,foods,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
+  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,fsState,mealText,foods,dishes,dishProt,dishOf,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
   vm.runInContext(src,ctx);
   return {T:ctx.T,els,store,ctx};
 }
@@ -96,7 +96,8 @@ assert.ok(r2.els['h-foot'].innerHTML.includes('今週'));assert.ok(r2.els['h-wsu
   U.openMeal('b',td);U.S.fs.f={'ゆで卵':2,'納豆':1};W.els['m-free'].value='';W.els['m-form'].fire('submit');
   const sb=JSON.parse(W.store.get(KEY)).days[td].m.b;assert.deepEqual(sb.f,{'ゆで卵':2,'納豆':1});assert.deepEqual(sb.c,[]);
   assert.ok(U.mealText(U.getDay(td),'b').includes('ゆで卵×2'));
-  const old=U.getDay(day(-1));const st=U.fsState('b',old);assert.deepEqual(st.f,{'ゆで卵':2,'納豆':1});assert.equal(st.legacy.length,0);
+  const old=U.getDay(day(-1));const st=U.fsState('b',old);assert.deepEqual(st.ds,{'ゆで卵2個＋納豆':1},'old set becomes a dish');assert.equal(st.legacy.length,0);
+  const stl=U.fsState('d',old);assert.deepEqual(stl.ds,{'冷奴・枝豆・きゅうり＋焼き魚':1},'renamed set maps to dish');
   old.m.l.c=['昔の自作セット'];const st2=U.fsState('l',old);assert.deepEqual(st2.legacy,['昔の自作セット'],'unknown set names are kept');
   assert.equal(U.protein(U.getDay(day(-1))),85,'old set records keep their protein');
   U.openMeal('l',td);U.S.fs.f={'カレー・油そば・デリバリー':1};W.els['m-form'].fire('submit');assert.ok(U.isReward(U.getDay(td)),'reward food counts');
@@ -104,4 +105,15 @@ assert.ok(r2.els['h-foot'].innerHTML.includes('今週'));assert.ok(r2.els['h-wsu
   U.openMeal('px',td);U.S.fs.f={'プロテイン':2};W.els['m-form'].fire('submit');assert.deepEqual(JSON.parse(W.store.get(KEY)).days[td].pxf,{'プロテイン':2});
   assert.ok(W.els['m-opts'].innerHTML.includes('fadd'));
   U.openMenuEd('b');assert.ok(W.els['me-ex'].innerHTML.includes('xrow'));}
+
+// 16. dishes: recorded per plate, protein from ingredients; delivery renamed
+{const W=boot({[KEY]:store.get(KEY)}),U=W.T,td=U.today();
+  const nabe=U.dishOf('d','鶏むねと豆腐の鍋');assert.equal(U.dishProt('d',nabe),34);
+  U.openMeal('d',td);U.S.fs.ds={'鶏むねと豆腐の鍋':1};U.S.fs.f={'納豆':1};W.els['m-form'].fire('submit');
+  const sd=JSON.parse(W.store.get(KEY)).days[td].m.d;assert.deepEqual(sd.ds,{'鶏むねと豆腐の鍋':1});
+  assert.ok(U.mealText(U.getDay(td),'d').includes('鶏むねと豆腐の鍋'));
+  const l=U.foods('l');assert.ok(l.some(o=>o.n==='デリバリー'&&o.p===15&&o.rw));
+  U.putSet(Object.assign(JSON.parse(JSON.stringify(U.S.set)),{foods:{l:[{n:'カレー・油そば・デリバリー',u:'食',p:20,rw:true}]}}));
+  assert.equal(U.foods('l')[0].n,'デリバリー','old saved default shows as デリバリー');
+  assert.ok(W.els['m-opts'].innerHTML.includes('data-fa="d|'),'dish tiles shown');}
 console.log('ok: 傾向・続けた記録・ふりかえり・セット・作り置きの計算と保存');
