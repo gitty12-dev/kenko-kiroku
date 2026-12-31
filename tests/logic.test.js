@@ -24,7 +24,7 @@ function boot(stored,extra){
   ctx.window=ctx;vm.createContext(ctx);
   const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
   let src=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'));
-  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,fsState,mealText,foods,dishes,dishProt,dishOf,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
+  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,insights,shopNeeds,autoPlan,planFor,bcSeries,myWhy,saveWeight,fsState,mealText,foods,dishes,dishProt,dishOf,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
   vm.runInContext(src,ctx);
   return {T:ctx.T,els,store,ctx};
 }
@@ -116,4 +116,20 @@ assert.ok(r2.els['h-foot'].innerHTML.includes('今週'));assert.ok(r2.els['h-wsu
   U.putSet(Object.assign(JSON.parse(JSON.stringify(U.S.set)),{foods:{l:[{n:'カレー・油そば・デリバリー',u:'食',p:20,rw:true}]}}));
   assert.equal(U.foods('l')[0].n,'デリバリー','old saved default shows as デリバリー');
   assert.ok(W.els['m-opts'].innerHTML.includes('data-fa="d|'),'dish tiles shown');}
+
+// 17. insights, reason card, weekly menu, body composition
+{const W=boot({[KEY]:store.get(KEY)}),U=W.T,td=U.today();
+  const ins=U.insights();assert.ok(ins.n>=10,'pairs '+ins.n);assert.ok(ins.list.some(i=>i.lab==='RFAをした'),'RFA relation found');
+  W.els['why-in']={value:'夏に好きな服を着たい'};W.els['g-why'].fire('click',{target:{closest:s=>s==='#why-save'?{}:null}});
+  assert.equal(U.myWhy(),'夏に好きな服を着たい');
+  U.openReview();assert.ok(W.els['rv-body'].innerHTML.includes('夏に好きな服'));
+  const wk=U.weekKey(td);U.autoPlan(wk);assert.ok(U.planFor(td,'d'),'dinner planned');
+  const need=U.shopNeeds(wk);assert.ok(need.length>3,'shopping items');assert.ok(need.every(n=>n.amt),'amounts');
+  U.openMeal('d',td);assert.ok(W.els['m-opts'].innerHTML.includes('献立 ・ '),'planned dish marked');
+  W.els['q-bf']={value:'24.5'};W.els['q-mm']={value:'48.2'};
+  assert.ok(U.saveWeight(td,'67.9',W.ctx.document.getElementById('q-err')));const sv=JSON.parse(W.store.get(KEY)).days[td];assert.equal(sv.bf,24.5);assert.equal(sv.mm,48.2);assert.equal(sv.w,67.9);
+  W.els['q-bf']={value:'99'};assert.equal(U.saveWeight(td,'67.9',W.ctx.document.getElementById('q-err')),false,'out of range rejected');
+  assert.equal(U.bcSeries().length,1);U.renderAll();assert.ok(W.els['w-bc'].innerHTML.includes('体脂肪率'));
+  assert.ok(W.els['adv-body'].innerHTML.includes('あなたの記録から'));
+  const S2=JSON.parse(W.store.get(KEY)).set;assert.ok(S2.mp&&S2.why&&S2.menus&&S2.prep&&S2.wk,'all settings kept');}
 console.log('ok: 傾向・続けた記録・ふりかえり・セット・作り置きの計算と保存');
