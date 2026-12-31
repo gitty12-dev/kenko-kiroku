@@ -3,7 +3,7 @@
   "private": true,
   "description": "健康記録（個人用の体重・食事・運動の記録アプリ）",
   "scripts": {
-    "test": "node tests/data-safety.test.js"
+    "test": "node tests/logic.test.js && node tests/data-safety.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.1.0"

@@ -1,0 +1,93 @@
+// 追加機能の計算と保存を、追加のパッケージなしで確かめるテスト（画面の部品は簡単な代用品で置き換える）
+// 使い方: node tests/logic.test.js
+const assert=require('assert');
+// Minimal fake DOM to exercise the app's logic in Node (no browser available here)
+const fs=require('fs'),vm=require('vm');
+function makeEl(id){
+  const el={id,_h:{},textContent:'',innerHTML:'',value:'',hidden:false,className:'',dataset:{},style:{},children:[],checked:false,disabled:false,max:'',placeholder:'',open:false,
+    clientWidth:320,clientHeight:200,
+    setAttribute(k,v){this['_a_'+k]=v},getAttribute(k){return this['_a_'+k]},removeAttribute(k){delete this['_a_'+k]},
+    addEventListener(t,f){(this._h[t]=this._h[t]||[]).push(f)},
+    querySelector(){return null},querySelectorAll(){return []},closest(){return null},contains(){return false},
+    showModal(){this.open=true},close(){this.open=false},focus(){},select(){},scrollIntoView(){},remove(){},click(){},
+    getBoundingClientRect(){return {left:0,top:0,width:320,height:200}},
+    classList:{add(){},remove(){},toggle(){}},
+    fire(t,ev){for(const f of this._h[t]||[])f(Object.assign({preventDefault(){},target:this},ev||{}))}
+  };return el;
+}
+function boot(stored,extra){
+  const els={},store=new Map(Object.entries(stored||{}));
+  const document={getElementById:id=>els[id]||(els[id]=makeEl(id)),querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>makeEl('x'),body:makeEl('body'),activeElement:null,hidden:false,addEventListener(){}};
+  const localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k),get length(){return store.size},key:i=>[...store.keys()][i]};
+  const ctx={document,localStorage,navigator:{},location:{hash:'',origin:'x'},window:{},ResizeObserver:class{observe(){}},setInterval:()=>0,setTimeout:(f)=>0,clearTimeout(){},addEventListener(){},
+    console,Date,Math,JSON,Object,Array,String,Number,Set,Map,Promise,isFinite,parseInt,parseFloat,Blob:class{},URL:{createObjectURL(){return ''},revokeObjectURL(){}}};
+  ctx.window=ctx;vm.createContext(ctx);
+  const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+  let src=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'));
+  const i=src.lastIndexOf('}');src=src.slice(0,i)+'\nglobalThis.T={S,norm,trendSeries,trendAt,habit,weekStats,protein,menus,isReward,plans,setPlan,putSet,putDay,getDay,fillMissing,exMin,preps,prepState,savePreps,needReview,today,addD,weekKey,recDay,openMeal,openReview,openMenuEd,renderAll,mergeData,saveLocal,KEY,APP_VER,emptyDay};\n'+src.slice(i);
+  vm.runInContext(src,ctx);
+  return {T:ctx.T,els,store,ctx};
+}
+
+const KEY='kenko-kiroku-v1';
+const pad=n=>String(n).padStart(2,'0');const fmt=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return fmt(d)};
+// old-format data (previous release): ex only, legacy reward string, unknown field
+const days={};
+for(let i=20;i>=1;i--){const d=day(-i);days[d]={d,w:69-0.05*(20-i)+(i%3?0.3:-0.2),m:{b:{c:['ゆで卵2個＋納豆'],t:''},l:{c:i===3?['カレー・油そば・デリバリー（週1のご褒美）']:['ご飯＋焼き魚＋納豆'],t:''},d:{c:['冷奴・枝豆・きゅうり＋焼き魚か鶏肉'],t:''}},dr:[],drt:'',ex:i%2===0,exk:i%4===0?['RFA']:[],ext:i%2===0?'30分':'',u:i,futureField:'x'};}
+const stored={[KEY]:JSON.stringify({dv:1,appv:'2026.12.31-4',days,set:{start:69,goal:60,sd:day(-20),gd:day(160),u:1}})};
+let {T,els,store}=boot(stored);
+// 1. old records load, unknown field kept, backup taken
+assert.equal(Object.keys(T.S.days).length,20);
+assert.ok([...store.keys()].some(k=>k.startsWith('kenko-kiroku-bk:')&&k.endsWith('|update')),'backup before update');
+// 2. trend is smoother than raw and between min/max
+const ws=Object.values(T.S.days).filter(x=>x.w!=null).map(x=>({d:x.d,w:x.w})).sort((a,b)=>a.d<b.d?-1:1);
+const tr=T.trendSeries(ws);assert.equal(tr.length,20);
+const rawVar=ws.slice(1).reduce((a,p,i)=>a+Math.abs(p.w-ws[i].w),0),trVar=tr.slice(1).reduce((a,p,i)=>a+Math.abs(p.w-tr[i].w),0);
+assert.ok(trVar<rawVar/3,'trend smooth '+trVar+' vs '+rawVar);
+// gaps are filled
+const tr2=T.trendSeries([{d:'2026-01-01',w:70},{d:'2026-01-05',w:69}]);assert.equal(tr2.length,5);
+// 3. protein from menus: 19+29+37=85
+const x=T.getDay(day(-1));assert.equal(T.protein(x),85);
+// 4. legacy reward detected
+assert.ok(T.isReward(T.getDay(day(-3))));
+// 5. exercise minutes parsed from memo
+assert.equal(T.exMin(T.getDay(day(-2))),30);
+// 6. habit: 20 straight days recorded until yesterday
+const hb=T.habit();assert.ok(hb.strength>0&&hb.strength<=100,'strength '+hb.strength);assert.ok(hb.weeks.length>=3);
+// 7. weekly plan stored and survives goal save
+T.setPlan(T.weekKey(T.today()),{id:'alc',p:'test plan'});
+assert.equal(T.plans()[T.weekKey(T.today())].p,'test plan');
+els['set-start'].value='69';els['set-goal'].value='60';els['set-sd'].value=day(-20);els['set-gd'].value=day(170);
+els['set-form'].fire('submit');
+assert.equal(T.S.set.gd,day(170),'goal saved');
+assert.equal(T.plans()[T.weekKey(T.today())].p,'test plan','plan kept after goal save');
+// 8. menus editable: custom menu saved, protein follows, old records unaffected
+T.putSet(Object.assign(JSON.parse(JSON.stringify(T.S.set)),{menus:{b:[{n:'自家製プロテインスムージー',p:25,rw:false,off:false},{n:'ゆで卵2個＋納豆',p:19}]}}));
+assert.equal(T.menus('b')[0].n,'自家製プロテインスムージー');assert.equal(T.menus('l').length,4,'untouched meals keep defaults');
+assert.equal(T.protein(T.getDay(day(-1))),85);
+// 9. meal sheet: free text with reason, protein extras, minutes
+const y=T.getDay(T.today());y.m.l.t='外食の定食';y.m.l.y='r';y.px=['プロテイン 1杯'];y.exm=40;y.ex=true;T.putDay(y);
+const sv=JSON.parse(store.get(KEY)).days[T.today()];
+assert.equal(sv.m.l.y,'r');assert.deepEqual(sv.px,['プロテイン 1杯']);assert.equal(sv.exm,40);
+assert.ok(T.isReward(T.getDay(T.today())),'free-text treat counts as reward');
+// 10. prep items
+T.savePreps([{id:'p1',n:'ゆで卵（殻付き）',made:day(-2),k:3,q:6,un:'個'}]);
+assert.equal(T.prepState(T.preps()[0]).t,'明日まで');
+// 11. everything persisted in one stored object, with dv and new appv
+const saved=JSON.parse(store.get(KEY));assert.equal(saved.dv,1);assert.equal(saved.appv,T.APP_VER);
+assert.ok(saved.set.menus&&saved.set.prep&&saved.set.wk,'settings carry menus, prep, plans');
+assert.equal(saved.days[day(-1)].futureField,'x','unknown fields kept');
+// 12. reload from saved data: nothing lost
+const r2=boot({[KEY]:store.get(KEY)});
+assert.equal(Object.keys(r2.T.S.days).length,21);assert.equal(r2.T.preps().length,1);assert.equal(r2.T.menus('b')[0].p,25);assert.equal(r2.T.getDay(T.today()).exm,40);
+// 13. restore from backup fills new fields only when empty
+const cur=r2.T.getDay(T.today());const z=r2.T.emptyDay(T.today());z.w=68;
+assert.equal(r2.T.fillMissing(cur,cur),null);
+const filled=r2.T.fillMissing(z,cur);assert.equal(filled.w,68);assert.deepEqual(filled.px,['プロテイン 1杯']);
+// 14. UI renders run without errors in each sheet
+r2.T.openMeal('b',T.today());r2.T.openMeal('px',T.today());r2.T.openMeal('ex',T.today());r2.T.openReview();r2.T.openMenuEd('l');r2.T.renderAll();
+assert.ok(r2.els['rv-body'].innerHTML.includes('rvp'));assert.ok(r2.els['me-list'].innerHTML.includes('mrow'));
+assert.ok(r2.els['r-hab'].innerHTML.includes('習慣の強さ'));assert.ok(r2.els['r-prep'].innerHTML.includes('ゆで卵'));
+assert.ok(r2.els['h-foot'].innerHTML.includes('今週'));assert.ok(r2.els['h-wsub'].textContent.includes('傾向'),r2.els['h-wsub'].textContent);
+console.log('ok: 傾向・続けた記録・ふりかえり・セット・作り置きの計算と保存');
